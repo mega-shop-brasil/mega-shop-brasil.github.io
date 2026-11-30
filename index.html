@@ -119,21 +119,6 @@
       box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.14);
       border: 1px solid rgba(234, 179, 8, 0.45);
     }
-    .brand-badge-mix {
-      position: relative;
-      display: inline-block;
-    }
-    .brand-badge-mix .mix-floating {
-      position: absolute;
-      top: -0.45em;
-      right: -1.45em;
-      font-size: 0.58em;
-      font-weight: 900;
-      color: #EE4D2D;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      transform: rotate(-6deg);
-      line-height: 1;
-    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1195,7 +1180,17 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="admin-edit-quality-label" class="block font-bold text-ml-text mb-1">Selo / Procedência na Vitrine *</label>
+              <select id="admin-edit-quality-label" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text font-semibold focus:outline-none focus:border-ml-blue">
+                <option value="Produto Original">Produto Original</option>
+                <option value="Primeira Linha">Primeira Linha</option>
+                <option value="Segunda Linha">Segunda Linha</option>
+                <option value="Terceira Linha">Terceira Linha</option>
+                <option value="Réplica">Réplica</option>
+              </select>
+            </div>
             <div>
               <label for="admin-edit-payment-type" class="block font-bold text-ml-text mb-1">Tipo de Pagamento do Produto</label>
               <select id="admin-edit-payment-type" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue">
@@ -1253,7 +1248,7 @@
 
           <label class="flex items-center gap-2 font-semibold text-ml-text cursor-pointer">
             <input type="checkbox" id="admin-edit-free-shipping" class="rounded" />
-            <span>Produto Original / Destaque</span>
+            <span>Exibir selo de procedência na vitrine</span>
           </label>
 
           <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
@@ -1295,7 +1290,17 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="admin-new-quality-label" class="block font-bold text-ml-text mb-1">Selo / Procedência na Vitrine *</label>
+              <select id="admin-new-quality-label" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text font-semibold focus:outline-none focus:border-ml-blue">
+                <option value="Produto Original">Produto Original</option>
+                <option value="Primeira Linha">Primeira Linha</option>
+                <option value="Segunda Linha">Segunda Linha</option>
+                <option value="Terceira Linha">Terceira Linha</option>
+                <option value="Réplica">Réplica</option>
+              </select>
+            </div>
             <div>
               <label for="admin-new-payment-type" class="block font-bold text-ml-text mb-1">Tipo de Pagamento do Produto *</label>
               <select id="admin-new-payment-type" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue">
@@ -1353,7 +1358,7 @@
 
           <label class="flex items-center gap-2 font-semibold text-ml-text cursor-pointer">
             <input type="checkbox" id="admin-new-free-shipping" checked class="rounded" />
-            <span>Produto Original / Destaque</span>
+            <span>Exibir selo de procedência na vitrine</span>
           </label>
 
           <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-shopee-orange hover:bg-shopee-orangeDark text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
@@ -1368,7 +1373,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'megashop_cliente_vitrine_v12';
+      const STORAGE_KEY = 'megashop_cliente_vitrine_v13';
       const SITE_TEXTS_KEY = 'megashop_site_texts_v5';
       const ADMIN_SESSION_KEY = 'megashop_admin_session_v4';
       const PENDING_EXTERNAL_KEY = 'megashop_pending_external_click_v1';
@@ -1376,6 +1381,15 @@
       const ITEMS_PER_PAGE = 15;
       const MAX_PHOTOS = 10;
       const MAX_VIDEOS = 5;
+      const AUTO_SALES_INTERVAL_MS = 60000; // A cada 1 minuto
+
+      const QUALITY_OPTIONS = [
+        'Produto Original',
+        'Primeira Linha',
+        'Segunda Linha',
+        'Terceira Linha',
+        'Réplica',
+      ];
 
       const CATEGORIES = [
         'Todos', 'Roupas Masculinas', 'Roupas Femininas', 'Roupas Infantil',
@@ -1412,13 +1426,23 @@
         politica_privacidade: 'Política de Privacidade e Responsabilidades',
       };
 
-      const LIVE_SHOPPERS = [
-        { name: 'Mariana Souza', city: 'Vitória do Mearim - MA', item: 'Conjunto Alfaiataria Feminino', ago: 'agora mesmo' },
-        { name: 'Carlos Eduardo', city: 'Marabá - PA', item: 'Smartphone Android 256GB 5G', ago: 'há 1 min' },
-        { name: 'Fernanda Lima', city: 'São Paulo - SP', item: 'Tênis Feminino Casual Plataforma', ago: 'há 2 min' },
-        { name: 'Rafael Oliveira', city: 'Rio de Janeiro - RJ', item: 'Tênis Masculino Running Pro', ago: 'há 3 min' },
-        { name: 'Juliana Costa', city: 'Vitória do Mearim - MA', item: 'Fritadeira Elétrica Air Fryer 4L', ago: 'há 4 min' },
-        { name: 'Lucas Mendes', city: 'Marabá - PA', item: 'Smartwatch Ultra Série 9 Amoled', ago: 'há 5 min' },
+      const BUYER_POOL = [
+        { name: 'Fernando', city: 'São Paulo - SP' },
+        { name: 'Mariana Souza', city: 'Vitória do Mearim - MA' },
+        { name: 'Carlos Eduardo', city: 'Marabá - PA' },
+        { name: 'Fernanda Lima', city: 'São Paulo - SP' },
+        { name: 'Rafael Oliveira', city: 'Rio de Janeiro - RJ' },
+        { name: 'Juliana Costa', city: 'Vitória do Mearim - MA' },
+        { name: 'Lucas Mendes', city: 'Marabá - PA' },
+        { name: 'Camila Rocha', city: 'Belo Horizonte - MG' },
+        { name: 'Bruno Almeida', city: 'Curitiba - PR' },
+        { name: 'Patrícia Santos', city: 'Salvador - BA' },
+        { name: 'Thiago Ferreira', city: 'Fortaleza - CE' },
+        { name: 'Larissa Gomes', city: 'Goiânia - GO' },
+        { name: 'Diego Pereira', city: 'Recife - PE' },
+        { name: 'Beatriz Martins', city: 'Porto Alegre - RS' },
+        { name: 'Gustavo Ribeiro', city: 'São Luís - MA' },
+        { name: 'Amanda Carvalho', city: 'Belém - PA' },
       ];
 
       const INITIAL_PRODUCTS = [
@@ -1429,8 +1453,9 @@
           price: 59.90,
           oldPrice: 89.90,
           rating: 4.8,
-          sold: 1420,
+          sold: 1001,
           freeShipping: true,
+          qualityLabel: 'Produto Original',
           productOrigin: 'normal',
           paymentType: 'Mercado Pago',
           linkMode: 'normal',
@@ -1448,8 +1473,9 @@
           price: 279.90,
           oldPrice: 389.90,
           rating: 4.9,
-          sold: 3450,
+          sold: 1004,
           freeShipping: true,
+          qualityLabel: 'Produto Original',
           productOrigin: 'normal',
           paymentType: 'Mercado Pago',
           linkMode: 'normal',
@@ -1466,10 +1492,15 @@
       let newDraftVideos = [];
       let editDraftPhotos = [];
       let editDraftVideos = [];
+      let buyerCursor = 0;
 
       function normalizeSoldCount(value) {
         const parsed = parseInt(value, 10);
         return Number.isNaN(parsed) || parsed < MIN_SOLD ? MIN_SOLD : parsed;
+      }
+
+      function normalizeQualityLabel(val) {
+        return QUALITY_OPTIONS.includes(val) ? val : 'Produto Original';
       }
 
       function normalizeProducts(list) {
@@ -1483,6 +1514,7 @@
           return {
             ...item,
             sold: normalizeSoldCount(item.sold),
+            qualityLabel: normalizeQualityLabel(item.qualityLabel),
             productOrigin: item.productOrigin === 'afiliado' ? 'afiliado' : 'normal',
             paymentType: item.paymentType || 'Mercado Pago',
             linkMode: item.linkMode === 'externo' ? 'externo' : 'normal',
@@ -1496,14 +1528,30 @@
         });
       }
 
+      function buildInitialLiveFeed(productsList) {
+        return BUYER_POOL.map((b, idx) => {
+          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix' };
+          return {
+            name: b.name,
+            city: b.city,
+            item: prod.name,
+            ago: idx === 0 ? 'agora mesmo' : `há ${idx + 1} min`,
+          };
+        });
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+              const normProds = normalizeProducts(parsed.products);
               return {
-                products: normalizeProducts(parsed.products),
+                products: normProds,
+                liveShoppers: Array.isArray(parsed.liveShoppers) && parsed.liveShoppers.length > 0
+                  ? parsed.liveShoppers
+                  : buildInitialLiveFeed(normProds),
                 favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
                 bag: Array.isArray(parsed.bag) ? parsed.bag : [],
                 customer: parsed.customer || null,
@@ -1515,8 +1563,10 @@
             }
           }
         } catch (err) {}
+        const initProds = normalizeProducts(INITIAL_PRODUCTS);
         return {
-          products: normalizeProducts(INITIAL_PRODUCTS),
+          products: initProds,
+          liveShoppers: buildInitialLiveFeed(initProds),
           favorites: [],
           bag: [],
           customer: null,
@@ -1530,6 +1580,7 @@
       const persisted = loadState();
       const state = {
         products: persisted.products,
+        liveShoppers: persisted.liveShoppers,
         favorites: persisted.favorites,
         bag: persisted.bag,
         customer: persisted.customer,
@@ -1591,6 +1642,7 @@
             STORAGE_KEY,
             JSON.stringify({
               products: state.products,
+              liveShoppers: state.liveShoppers,
               favorites: state.favorites,
               bag: state.bag,
               customer: state.customer,
@@ -1640,12 +1692,64 @@
         }, 3200);
       }
 
+      // Incremento gradual a cada 1 minuto (60s) para cada produto + novo comprador surgindo
+      function runGradualMinuteSalesTick() {
+        if (!Array.isArray(state.products) || state.products.length === 0) return;
+
+        state.products = state.products.map((prod) => {
+          const currentSold = normalizeSoldCount(prod.sold);
+          return {
+            ...prod,
+            sold: currentSold + 1,
+          };
+        });
+
+        const buyer = BUYER_POOL[buyerCursor % BUYER_POOL.length];
+        buyerCursor += 1;
+        const featuredProd = state.products[(buyerCursor - 1) % state.products.length];
+
+        state.liveShoppers.unshift({
+          name: buyer.name,
+          city: buyer.city,
+          item: `${featuredProd.name} (total: ${featuredProd.sold} vendidos)`,
+          ago: 'agora mesmo',
+        });
+        if (state.liveShoppers.length > 24) {
+          state.liveShoppers.length = 24;
+        }
+
+        saveState();
+        renderLiveShoppers();
+        renderProducts();
+      }
+
+      function startGradualSalesLoop() {
+        setInterval(runGradualMinuteSalesTick, AUTO_SALES_INTERVAL_MS);
+      }
+
       function createAutoApprovedOrder(product, viaExternalLink = false) {
         const time = nowTimeLabel();
         const linkMode = product.linkMode === 'externo' ? 'externo' : 'normal';
         const paymentType = product.paymentType || 'Mercado Pago';
         const defaultChoice = linkMode === 'externo' ? 'tradicional' : 'exclusiva';
         const internalChannel = defaultChoice === 'exclusiva' ? 'Link Preferencial / Afiliado' : 'Link Externo';
+
+        const prodRef = state.products.find((p) => p.id === product.id);
+        if (prodRef) {
+          prodRef.sold = normalizeSoldCount(prodRef.sold) + 1;
+        }
+
+        const buyerName = state.customer?.name || BUYER_POOL[buyerCursor % BUYER_POOL.length].name;
+        const buyerCity = state.customer ? `${state.customer.city} - ${state.customer.state}` : BUYER_POOL[buyerCursor % BUYER_POOL.length].city;
+        buyerCursor += 1;
+
+        state.liveShoppers.unshift({
+          name: buyerName,
+          city: buyerCity,
+          item: product.name,
+          ago: 'agora mesmo',
+        });
+        if (state.liveShoppers.length > 24) state.liveShoppers.length = 24;
 
         const order = {
           id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
@@ -1687,6 +1791,8 @@
 
         saveState();
         updateBadges();
+        renderLiveShoppers();
+        renderProducts();
         return order;
       }
 
@@ -1799,7 +1905,10 @@
       function renderLiveShoppers() {
         const track = document.getElementById('live-shoppers-track');
         if (!track) return;
-        const doubled = [...LIVE_SHOPPERS, ...LIVE_SHOPPERS];
+        const list = Array.isArray(state.liveShoppers) && state.liveShoppers.length > 0
+          ? state.liveShoppers
+          : buildInitialLiveFeed(state.products);
+        const doubled = [...list, ...list];
         track.innerHTML = doubled
           .map(
             (s) => `
@@ -1857,6 +1966,22 @@
         return html;
       }
 
+      function getQualityBadgeStyle(label) {
+        if (label === 'Produto Original') {
+          return 'bg-emerald-600/95 text-white';
+        }
+        if (label === 'Primeira Linha') {
+          return 'bg-ml-blue/95 text-white';
+        }
+        if (label === 'Segunda Linha') {
+          return 'bg-amber-500/95 text-gray-950';
+        }
+        if (label === 'Terceira Linha') {
+          return 'bg-slate-700/95 text-white';
+        }
+        return 'bg-purple-700/95 text-white';
+      }
+
       function renderProducts() {
         const grid = document.getElementById('products-grid');
         const emptyState = document.getElementById('empty-state');
@@ -1890,6 +2015,8 @@
               ? Math.round(((Number(product.oldPrice) - Number(product.price)) / Number(product.oldPrice)) * 100)
               : 0;
             const commentsCount = Array.isArray(product.comments) ? product.comments.length : 0;
+            const qualityText = normalizeQualityLabel(product.qualityLabel);
+            const showQualityBadge = product.freeShipping !== false;
 
             return `
               <article class="product-card bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col justify-between shadow-2xs">
@@ -1903,7 +2030,8 @@
                       class="w-full h-full object-cover"
                     />
                     ${discountPct > 0 ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-shopee-orange text-white text-[10px] font-extrabold shadow-2xs">-${discountPct}% OFF</span>` : ''}
-                    ${state.isAdminAuthenticated && product.productOrigin === 'afiliado' ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-purple-900/90 text-white text-[9px] font-extrabold">AFILIADO (ADMIN)</span>` : ''}
+                    ${showQualityBadge ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md ${getQualityBadgeStyle(qualityText)} text-[9.5px] font-extrabold shadow-2xs">${escapeHTML(qualityText)}</span>` : ''}
+                    ${state.isAdminAuthenticated && product.productOrigin === 'afiliado' ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-purple-900/90 text-white text-[9px] font-extrabold">AFILIADO</span>` : ''}
                     <button
                       type="button"
                       data-fav-id="${escapeHTML(product.id)}"
@@ -1921,7 +2049,7 @@
                       <div class="flex items-center gap-0.5">${renderStarsHTML(product.rating)}</div>
                       <span class="font-extrabold text-ml-text">${Number(product.rating).toFixed(1)}</span>
                       <span class="text-gray-400">|</span>
-                      <span class="text-ml-muted font-semibold">+${product.sold} vendidos</span>
+                      <span class="text-ml-muted font-semibold">+${normalizeSoldCount(product.sold)} vendidos</span>
                     </div>
                     <div class="pt-1">
                       ${hasOld ? `<span class="block text-[11px] text-gray-400 line-through">${formatBRL(product.oldPrice)}</span>` : ''}
@@ -2034,6 +2162,7 @@
         const hasLink = product.paymentLink && product.paymentLink.trim().startsWith('http');
         const gallery = Array.isArray(product.images) && product.images.length > 0 ? product.images : [product.image];
         const videos = Array.isArray(product.videos) ? product.videos : [];
+        const qualityText = normalizeQualityLabel(product.qualityLabel);
 
         const galleryHTML =
           gallery.length > 1
@@ -2068,8 +2197,11 @@
           <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-200">
             <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-gray-200" />
             <div class="min-w-0">
-              <span class="text-[10px] font-bold text-ml-muted">${escapeHTML(product.category)}</span>
-              <h4 class="font-bold text-xs sm:text-sm text-ml-text leading-snug">${escapeHTML(product.name)}</h4>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold text-ml-muted">${escapeHTML(product.category)}</span>
+                <span class="px-2 py-0.5 rounded-md ${getQualityBadgeStyle(qualityText)} text-[9.5px] font-extrabold">${escapeHTML(qualityText)}</span>
+              </div>
+              <h4 class="font-bold text-xs sm:text-sm text-ml-text leading-snug mt-0.5">${escapeHTML(product.name)}</h4>
               <p class="font-display font-extrabold text-base text-ml-blue mt-1">${formatBRL(product.price)}</p>
             </div>
           </div>
@@ -2420,12 +2552,13 @@
         document.getElementById('admin-edit-price').value = product.price;
         document.getElementById('admin-edit-old-price').value = product.oldPrice || '';
         document.getElementById('admin-edit-product-origin').value = product.productOrigin || 'normal';
+        document.getElementById('admin-edit-quality-label').value = normalizeQualityLabel(product.qualityLabel);
         document.getElementById('admin-edit-payment-type').value = product.paymentType || 'Mercado Pago';
         document.getElementById('admin-edit-link-mode').value = product.linkMode || 'normal';
         document.getElementById('admin-edit-payment-link').value = product.paymentLink || '';
         document.getElementById('admin-edit-description').value = product.description || '';
         document.getElementById('admin-edit-image').value = product.image || '';
-        document.getElementById('admin-edit-free-shipping').checked = Boolean(product.freeShipping);
+        document.getElementById('admin-edit-free-shipping').checked = product.freeShipping !== false;
 
         editDraftPhotos = Array.isArray(product.images) && product.images.length > 0 ? [...product.images] : product.image ? [product.image] : [];
         editDraftVideos = Array.isArray(product.videos) ? [...product.videos] : [];
@@ -2446,7 +2579,7 @@
                 <img src="${escapeHTML(p.image)}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-gray-200" />
                 <div class="min-w-0">
                   <p class="font-bold text-ml-text truncate">${escapeHTML(p.name)}</p>
-                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)} • ${formatBRL(p.price)} • ${(p.images || []).length} fotos • ${(p.videos || []).length} vídeos</p>
+                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)} • ${escapeHTML(normalizeQualityLabel(p.qualityLabel))} • +${normalizeSoldCount(p.sold)} vendidos • ${formatBRL(p.price)}</p>
                 </div>
               </div>
               <button type="button" data-admin-pick-id="${escapeHTML(p.id)}" class="admin-pick-product-btn px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-ml-blue font-bold text-[11px] cursor-pointer shrink-0">Editar</button>
@@ -2969,6 +3102,7 @@
           const oldVal = parseFloat(document.getElementById('admin-edit-old-price').value);
           product.oldPrice = !Number.isNaN(oldVal) && oldVal > 0 ? oldVal : null;
           product.productOrigin = document.getElementById('admin-edit-product-origin').value;
+          product.qualityLabel = normalizeQualityLabel(document.getElementById('admin-edit-quality-label').value);
           product.paymentType = document.getElementById('admin-edit-payment-type').value;
           product.linkMode = document.getElementById('admin-edit-link-mode').value;
           product.paymentLink = document.getElementById('admin-edit-payment-link').value.trim();
@@ -3012,6 +3146,7 @@
             rating: 5.0,
             sold: MIN_SOLD,
             freeShipping: document.getElementById('admin-new-free-shipping').checked,
+            qualityLabel: normalizeQualityLabel(document.getElementById('admin-new-quality-label').value),
             productOrigin: document.getElementById('admin-new-product-origin').value,
             paymentType: document.getElementById('admin-new-payment-type').value,
             linkMode: document.getElementById('admin-new-link-mode').value,
@@ -3066,6 +3201,7 @@
                 rating: r.rating != null ? Number(r.rating) : 5.0,
                 sold: normalizeSoldCount(r.sold),
                 freeShipping: Boolean(r.free_shipping ?? true),
+                qualityLabel: normalizeQualityLabel(r.quality_label || r.qualityLabel),
                 productOrigin: r.product_origin === 'afiliado' ? 'afiliado' : 'normal',
                 paymentType: r.payment_type || 'Mercado Pago',
                 linkMode: r.link_mode === 'externo' ? 'externo' : 'normal',
@@ -3150,6 +3286,7 @@
       updateCustomerUI();
       updateAdminVisibility();
       bindEvents();
+      startGradualSalesLoop();
       restoreSupabaseAdminSession();
       syncWithSupabase();
       showExternalReturnPromptIfNeeded();
