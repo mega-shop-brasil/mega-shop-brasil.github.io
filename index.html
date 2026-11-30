@@ -119,6 +119,21 @@
       box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.14);
       border: 1px solid rgba(234, 179, 8, 0.45);
     }
+    .msm-gif-vitrine-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 230, 0, 0.9);
+      box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.28);
+      background: #0b2e6f;
+    }
+    .msm-gif-vitrine-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -321,6 +336,17 @@
         Os melhores fornecedores do Brasil você só encontra aqui <span class="text-shopee-orange">com entrega em até 10 dias úteis.</span>
       </p>
     </div>
+  </section>
+
+  <!-- Banner GIF Animado logo antes de começar os produtos -->
+  <section aria-label="Banner animado Mercado Shop Mix" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
+    <a href="#vitrine" class="block msm-gif-vitrine-banner group" title="Ofertas Imperdíveis Mercado Shop Mix">
+      <img
+        src="1936410.gif"
+        alt="Mercado Shop Mix — Ofertas Imperdíveis Grandes Marcas Preços de Atacado"
+        onerror="this.onerror=null;this.src='banner-ofertas.jpg';"
+      />
+    </a>
   </section>
 
   <!-- Vitrine principal -->
@@ -1136,6 +1162,7 @@
           <div id="admin-products-list" class="max-h-60 overflow-y-auto divide-y divide-gray-100 border border-gray-100 rounded-xl"></div>
         </div>
 
+        <!-- Formulário Editar Produto -->
         <form id="admin-edit-product-form" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-display font-extrabold text-sm text-ml-text flex items-center gap-1.5">
@@ -1221,11 +1248,36 @@
             <textarea id="admin-edit-description" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue resize-y"></textarea>
           </div>
 
+          <!-- Gerador de Fotos Realistas por IA (Editar) -->
+          <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-xs text-indigo-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Gerador de Fotos Realistas por IA
+                </p>
+                <p class="text-[10.5px] text-indigo-800">Gera fotos realistas pela descrição; escolha quais adicionar ou gere outra do zero.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="ai-edit-batch-count" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white font-bold text-[11px] text-indigo-950">
+                  <option value="1">1 foto</option>
+                  <option value="3" selected>3 fotos</option>
+                  <option value="6">6 fotos</option>
+                  <option value="10">10 fotos</option>
+                </select>
+                <button type="button" id="ai-edit-generate-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] cursor-pointer transition flex items-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-camera-retro"></i><span>Gerar Fotos IA</span>
+                </button>
+              </div>
+            </div>
+            <p id="ai-edit-status" class="hidden text-[11px] font-bold text-indigo-700"></p>
+            <div id="ai-edit-candidates" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+          </div>
+
           <div class="p-3 rounded-xl bg-white border border-gray-200 space-y-2">
-            <label class="block font-bold text-ml-text">Fotos do Produto (até 10 fotos)</label>
+            <label class="block font-bold text-ml-text">Fotos Selecionadas no Produto (até 10 fotos)</label>
             <div class="flex flex-wrap items-center gap-2">
               <label class="px-3 py-2 rounded-xl bg-ml-blue hover:bg-ml-blueDark text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
-                <i class="fa-solid fa-images"></i><span>Upload de Fotos (máx. 10)</span>
+                <i class="fa-solid fa-images"></i><span>Upload Manual (máx. 10)</span>
                 <input type="file" id="admin-edit-files" accept="image/*" multiple class="hidden" />
               </label>
               <span id="admin-edit-file-status" class="text-[11px] font-semibold text-ml-muted">Até 10 fotos por produto</span>
@@ -1256,6 +1308,7 @@
           </button>
         </form>
 
+        <!-- Formulário Cadastrar Novo Produto -->
         <form id="admin-create-product-form" class="p-4 rounded-2xl bg-orange-50/50 border border-orange-200 space-y-3">
           <h4 class="font-display font-extrabold text-sm text-ml-text flex items-center gap-1.5">
             <i class="fa-solid fa-circle-plus text-shopee-orange"></i> Cadastrar Novo Produto
@@ -1328,14 +1381,39 @@
 
           <div>
             <label for="admin-new-description" class="block font-bold text-ml-text mb-1">Descrição do Produto *</label>
-            <textarea id="admin-new-description" rows="3" required placeholder="Descreva os detalhes, especificações e benefícios do produto..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue resize-y"></textarea>
+            <textarea id="admin-new-description" rows="3" required placeholder="Descreva os detalhes, especificações e benefícios do produto para a IA gerar fotos realistas..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue resize-y"></textarea>
+          </div>
+
+          <!-- Gerador de Fotos Realistas por IA (Novo Produto) -->
+          <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-xs text-indigo-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Gerar Fotos Realistas com IA (pela Descrição)
+                </p>
+                <p class="text-[10.5px] text-indigo-800">Gere até 10 fotos realistas, clique em "Gostei / Adicionar" ou gere outra do zero.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="ai-new-batch-count" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white font-bold text-[11px] text-indigo-950">
+                  <option value="1">1 foto</option>
+                  <option value="3" selected>3 fotos</option>
+                  <option value="6">6 fotos</option>
+                  <option value="10">10 fotos</option>
+                </select>
+                <button type="button" id="ai-new-generate-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] cursor-pointer transition flex items-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-camera-retro"></i><span>Gerar Fotos IA</span>
+                </button>
+              </div>
+            </div>
+            <p id="ai-new-status" class="hidden text-[11px] font-bold text-indigo-700"></p>
+            <div id="ai-new-candidates" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
           </div>
 
           <div class="p-3 rounded-xl bg-white border border-gray-200 space-y-2">
-            <label class="block font-bold text-ml-text">Fotos do Novo Produto (até 10 fotos) *</label>
+            <label class="block font-bold text-ml-text">Fotos Selecionadas no Novo Produto (até 10 fotos) *</label>
             <div class="flex flex-wrap items-center gap-2">
               <label class="px-3 py-2 rounded-xl bg-ml-blue hover:bg-ml-blueDark text-white font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
-                <i class="fa-solid fa-images"></i><span>Upload de Fotos (máx. 10)</span>
+                <i class="fa-solid fa-images"></i><span>Upload Manual (máx. 10)</span>
                 <input type="file" id="admin-new-files" accept="image/*" multiple class="hidden" />
               </label>
               <span id="admin-new-file-status" class="text-[11px] font-semibold text-ml-muted">0 / 10 fotos selecionadas</span>
@@ -1373,7 +1451,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'megashop_cliente_vitrine_v14';
+      const STORAGE_KEY = 'megashop_cliente_vitrine_v15';
       const SITE_TEXTS_KEY = 'megashop_site_texts_v5';
       const ADMIN_SESSION_KEY = 'megashop_admin_session_v4';
       const PENDING_EXTERNAL_KEY = 'megashop_pending_external_click_v1';
@@ -1382,10 +1460,11 @@
       const MAX_VIDEOS = 5;
       const AUTO_SALES_INTERVAL_MS = 60000; // A cada 1 minuto
 
+      // Faixas distintas a partir de 5.033K e 10.052K
       const DISTINCT_SOLD_BASE = [
-        48000, 63500, 82400, 95200, 114800, 54300, 71900, 128600,
-        59700, 88100, 104500, 67200, 139400, 51800, 76400, 152900,
-        61200, 91600, 118300, 84700, 146200, 56900, 99800, 163500,
+        5033, 10052, 5418, 10489, 5890, 11140, 6325, 11685,
+        6790, 12210, 7245, 12760, 7680, 13195, 8150, 13640,
+        8590, 14120, 9045, 14580, 9480, 15035, 9865, 15490,
       ];
 
       const QUALITY_OPTIONS = [
@@ -1458,7 +1537,7 @@
           price: 59.90,
           oldPrice: 89.90,
           rating: 4.8,
-          sold: 48000,
+          sold: 5033,
           freeShipping: true,
           qualityLabel: 'Produto Original',
           productOrigin: 'normal',
@@ -1478,7 +1557,7 @@
           price: 279.90,
           oldPrice: 389.90,
           rating: 4.9,
-          sold: 63500,
+          sold: 10052,
           freeShipping: true,
           qualityLabel: 'Produto Original',
           productOrigin: 'normal',
@@ -1497,29 +1576,32 @@
       let newDraftVideos = [];
       let editDraftPhotos = [];
       let editDraftVideos = [];
+      let aiNewCandidates = [];
+      let aiEditCandidates = [];
       let buyerCursor = 0;
 
       function getDistinctFallbackSold(index, seedStr = '') {
         const base = DISTINCT_SOLD_BASE[index % DISTINCT_SOLD_BASE.length];
         let hashOffset = 0;
         for (let i = 0; i < seedStr.length; i++) {
-          hashOffset = (hashOffset + seedStr.charCodeAt(i) * 37) % 9500;
+          hashOffset = (hashOffset + seedStr.charCodeAt(i) * 19) % 420;
         }
         return base + hashOffset;
       }
 
+      // Mantém os valores dentro das faixas naturais a partir de 5.033K e 10.052K
       function normalizeSoldCount(value, index = 0, seedStr = '') {
         const parsed = parseInt(value, 10);
-        if (Number.isNaN(parsed) || parsed < 45000) {
+        if (Number.isNaN(parsed) || parsed < 5033 || parsed > 25000) {
           return getDistinctFallbackSold(index, seedStr);
         }
         return parsed;
       }
 
       function formatSoldWithK(soldValue) {
-        const num = Math.max(48000, parseInt(soldValue, 10) || 48000);
+        const num = Math.max(5033, parseInt(soldValue, 10) || 5033);
         const formattedNumber = num.toLocaleString('pt-BR');
-        return `+${formattedNumber} K vendidos`;
+        return `+${formattedNumber}K vendidos`;
       }
 
       function normalizeQualityLabel(val) {
@@ -1537,7 +1619,7 @@
           const vids = Array.isArray(item.videos) ? item.videos.slice(0, MAX_VIDEOS) : [];
           let soldVal = normalizeSoldCount(item.sold, idx, String(item.id || item.name || idx));
           while (usedCounts.has(soldVal)) {
-            soldVal += 1350 + ((idx * 271) % 3900);
+            soldVal += 137 + ((idx * 29) % 340);
           }
           usedCounts.add(soldVal);
 
@@ -1560,7 +1642,7 @@
 
       function buildInitialLiveFeed(productsList) {
         return BUYER_POOL.map((b, idx) => {
-          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix', sold: 48000 };
+          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix', sold: 5033 };
           return {
             name: b.name,
             city: b.city,
@@ -1722,13 +1804,269 @@
         }, 3200);
       }
 
+      // =========================================================================
+      // GERADOR DE FOTOS FOTORREALISTAS POR IA (VIA API + COMPRESSÃO + FALLBACK)
+      // =========================================================================
+      const STUDIO_ANGLES = [
+        'front studio commercial product photography, clean white background, softbox lighting, ultra sharp 8k photo',
+        'three-quarter angle professional e-commerce photo, natural studio shadow, crisp textures, DSLR macro lens',
+        'lifestyle real-world usage photography, natural daylight, shallow depth of field, authentic commercial look',
+        'close-up detail shot highlighting material quality and finish, professional studio lighting, realistic photo',
+        'top-down flatlay commercial product photography on neutral light surface, soft shadows, realistic',
+        'side profile studio product shot, clean aesthetic background, high detail realistic photography',
+        'packaging and product presentation shot on modern minimalist counter, natural light, photorealistic',
+        'angled dynamic commercial photography, studio rim lighting, sharp focus, authentic e-commerce photo',
+        'editorial product photography in modern home/daily setting, warm natural lighting, realistic',
+        'hero storefront showcase photo, crisp studio reflections, vibrant true-to-life colors, photorealistic',
+      ];
+
+      function buildCanvasFallbackImage(name, category, variantIdx) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+
+        const palettes = [
+          ['#0F172A', '#1E3A8A', '#FACC15'],
+          ['#1E293B', '#0F766E', '#FDE047'],
+          ['#18181B', '#9A3412', '#FBBF24'],
+          ['#172554', '#1D4ED8', '#FFE600'],
+        ];
+        const pal = palettes[variantIdx % palettes.length];
+        const grad = ctx.createLinearGradient(0, 0, 640, 640);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(1, pal[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 640, 640);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.arc(320, 290, 200, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pal[2];
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MERCADO SHOP MIX • FOTO #' + (variantIdx + 1), 320, 86);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px sans-serif';
+        const words = String(name || 'Produto').split(' ');
+        let line = '';
+        let y = 285;
+        for (let i = 0; i < words.length; i++) {
+          const test = line + words[i] + ' ';
+          if (ctx.measureText(test).width > 520 && i > 0) {
+            ctx.fillText(line.trim(), 320, y);
+            line = words[i] + ' ';
+            y += 38;
+          } else {
+            line = test;
+          }
+        }
+        ctx.fillText(line.trim(), 320, y);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = '600 18px sans-serif';
+        ctx.fillText(String(category || 'Atacado & Varejo'), 320, y + 48);
+
+        return canvas.toDataURL('image/jpeg', 0.85);
+      }
+
+      function compressImageBlobToJpeg(blob, maxDim = 640, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const objUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(objUrl);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (e) {
+              URL.revokeObjectURL(objUrl);
+              reject(e);
+            }
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(objUrl);
+            reject(err);
+          };
+          img.src = objUrl;
+        });
+      }
+
+      async function generateRealisticProductPhoto(name, category, description, variantIdx = 0) {
+        const anglePrompt = STUDIO_ANGLES[variantIdx % STUDIO_ANGLES.length];
+        const cleanDesc = String(description || '').slice(0, 220);
+        const prompt = `Photorealistic commercial e-commerce product photography of ${name}, category ${category}. Details: ${cleanDesc}. ${anglePrompt}. No text, no watermark, real camera photo.`;
+        const seed = Math.floor(Math.random() * 9999999) + variantIdx * 1013;
+        const apiUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=640&height=640&seed=${seed}&nologo=true&model=flux`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 16000);
+        try {
+          const resp = await fetch(apiUrl, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!resp.ok) throw new Error('API image error');
+          const blob = await resp.blob();
+          if (!blob || blob.size < 800) throw new Error('Empty image');
+          return await compressImageBlobToJpeg(blob, 640, 0.82);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          return buildCanvasFallbackImage(name, category, variantIdx);
+        }
+      }
+
+      function renderAiCandidateTray(mode) {
+        const isNew = mode === 'new';
+        const candidates = isNew ? aiNewCandidates : aiEditCandidates;
+        const draftPhotos = isNew ? newDraftPhotos : editDraftPhotos;
+        const container = document.getElementById(isNew ? 'ai-new-candidates' : 'ai-edit-candidates');
+        if (!container) return;
+
+        if (!candidates.length) {
+          container.innerHTML = '';
+          return;
+        }
+
+        container.innerHTML = candidates
+          .map((cand, idx) => {
+            const alreadyAdded = draftPhotos.includes(cand.dataUrl);
+            return `
+              <div class="rounded-xl bg-white border ${alreadyAdded ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-indigo-200'} p-2 flex flex-col gap-2 shadow-2xs">
+                <div class="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
+                  <img src="${escapeHTML(cand.dataUrl)}" alt="Foto IA ${idx + 1}" class="w-full h-full object-cover" />
+                  <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-gray-950/80 text-white text-[9.5px] font-bold">
+                    Opção #${idx + 1}
+                  </span>
+                  ${alreadyAdded ? `<span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold">Adicionada ✓</span>` : ''}
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    data-ai-mode="${mode}"
+                    data-ai-idx="${idx}"
+                    class="ai-approve-photo-btn py-1.5 px-2 rounded-lg ${alreadyAdded ? 'bg-emerald-100 text-emerald-900' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-extrabold text-[10px] cursor-pointer transition"
+                  >
+                    ${alreadyAdded ? 'Na Galeria ✓' : 'Gostei / Adicionar'}
+                  </button>
+                  <button
+                    type="button"
+                    data-ai-mode="${mode}"
+                    data-ai-idx="${idx}"
+                    class="ai-regenerate-photo-btn py-1.5 px-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[10px] cursor-pointer transition"
+                  >
+                    Não gostei / Outra
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      async function handleGenerateAiBatch(mode) {
+        const isNew = mode === 'new';
+        const name = document.getElementById(isNew ? 'admin-new-name' : 'admin-edit-name')?.value.trim();
+        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Produtos Diversos';
+        const description = document.getElementById(isNew ? 'admin-new-description' : 'admin-edit-description')?.value.trim();
+        const count = Math.min(MAX_PHOTOS, Math.max(1, parseInt(document.getElementById(isNew ? 'ai-new-batch-count' : 'ai-edit-batch-count')?.value || '3', 10)));
+        const statusEl = document.getElementById(isNew ? 'ai-new-status' : 'ai-edit-status');
+        const btn = document.getElementById(isNew ? 'ai-new-generate-btn' : 'ai-edit-generate-btn');
+
+        if (!name && !description) {
+          showToast('Preencha o nome ou a descrição do produto para gerar fotos com IA.', 'warning');
+          return;
+        }
+
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `Gerando ${count} foto(s) realista(s) pela descrição... aguarde alguns segundos.`;
+        }
+
+        const listRef = isNew ? aiNewCandidates : aiEditCandidates;
+        for (let i = 0; i < count; i++) {
+          if (statusEl) {
+            statusEl.textContent = `Gerando foto realista ${i + 1} de ${count}...`;
+          }
+          const dataUrl = await generateRealisticProductPhoto(name || 'Produto', category, description, listRef.length + i);
+          listRef.push({ id: `ai-${Date.now()}-${i}`, dataUrl });
+          renderAiCandidateTray(mode);
+        }
+
+        if (btn) btn.disabled = false;
+        if (statusEl) {
+          statusEl.textContent = `Pronto! Clique em "Gostei / Adicionar" nas fotos que deseja usar (até ${MAX_PHOTOS} fotos) ou em "Não gostei / Outra" para gerar do zero.`;
+        }
+      }
+
+      async function handleRegenerateSingleAiPhoto(mode, idx) {
+        const isNew = mode === 'new';
+        const listRef = isNew ? aiNewCandidates : aiEditCandidates;
+        if (!listRef[idx]) return;
+
+        const name = document.getElementById(isNew ? 'admin-new-name' : 'admin-edit-name')?.value.trim() || 'Produto';
+        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Produtos Diversos';
+        const description = document.getElementById(isNew ? 'admin-new-description' : 'admin-edit-description')?.value.trim() || '';
+        const statusEl = document.getElementById(isNew ? 'ai-new-status' : 'ai-edit-status');
+
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `Gerando nova foto realista do zero para a Opção #${idx + 1}...`;
+        }
+
+        const newUrl = await generateRealisticProductPhoto(name, category, description, idx + Math.floor(Math.random() * 20));
+        listRef[idx] = { id: `ai-${Date.now()}-${idx}`, dataUrl: newUrl };
+        renderAiCandidateTray(mode);
+
+        if (statusEl) {
+          statusEl.textContent = `Nova variação gerada na Opção #${idx + 1}!`;
+        }
+      }
+
+      function handleApproveAiPhoto(mode, idx) {
+        const isNew = mode === 'new';
+        const listRef = isNew ? aiNewCandidates : aiEditCandidates;
+        const targetPhotos = isNew ? newDraftPhotos : editDraftPhotos;
+        const cand = listRef[idx];
+        if (!cand) return;
+
+        if (targetPhotos.includes(cand.dataUrl)) {
+          showToast('Esta foto já está adicionada na galeria do produto.', 'info');
+          return;
+        }
+        if (targetPhotos.length >= MAX_PHOTOS) {
+          showToast(`Limite máximo de ${MAX_PHOTOS} fotos por produto atingido.`, 'warning');
+          return;
+        }
+
+        targetPhotos.push(cand.dataUrl);
+        if (isNew) {
+          document.getElementById('admin-new-image').value = targetPhotos[0] || '';
+          renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
+        } else {
+          document.getElementById('admin-edit-image').value = targetPhotos[0] || '';
+          renderMediaPreviews(editDraftPhotos, editDraftVideos, 'admin-edit-gallery-preview', 'admin-edit-videos-preview', 'admin-edit-file-status', 'admin-edit-video-status');
+        }
+        renderAiCandidateTray(mode);
+        showToast(`Foto adicionada ao produto (${targetPhotos.length}/${MAX_PHOTOS})!`, 'success');
+      }
+
       // Incremento gradual a cada 1 minuto com ritmos diferentes por produto
       function runGradualMinuteSalesTick() {
         if (!Array.isArray(state.products) || state.products.length === 0) return;
 
         state.products = state.products.map((prod, idx) => {
           const currentSold = normalizeSoldCount(prod.sold, idx, String(prod.id || prod.name || idx));
-          const step = 1 + ((idx * 3) % 7); // Cada produto varia de forma distinta e gradual
+          const step = 1 + ((idx * 2) % 4); // Cada produto sobe de forma distinta a cada 1 min
           return {
             ...prod,
             sold: currentSold + step,
@@ -2565,8 +2903,25 @@
         if (vStatus) vStatus.textContent = `${videosArr.length} / ${MAX_VIDEOS} vídeos`;
 
         if (pBox) {
+          const isNewBox = photosContainerId === 'admin-new-gallery-preview';
           pBox.innerHTML = photosArr
-            .map((src, i) => `<img src="${escapeHTML(src)}" alt="Foto ${i + 1}" class="w-16 h-16 rounded-xl object-cover border border-gray-200" />`)
+            .map(
+              (src, i) => `
+              <div class="relative group">
+                <img src="${escapeHTML(src)}" alt="Foto ${i + 1}" class="w-16 h-16 rounded-xl object-cover border ${i === 0 ? 'border-emerald-600 ring-2 ring-emerald-200' : 'border-gray-200'}" />
+                ${i === 0 ? `<span class="absolute bottom-0.5 left-0.5 px-1 rounded bg-emerald-600 text-white text-[8px] font-black">Capa</span>` : ''}
+                <button
+                  type="button"
+                  data-remove-draft-mode="${isNewBox ? 'new' : 'edit'}"
+                  data-remove-draft-idx="${i}"
+                  aria-label="Remover foto"
+                  class="remove-draft-photo-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer shadow"
+                >
+                  &times;
+                </button>
+              </div>
+            `
+            )
             .join('');
         }
         if (vBox) {
@@ -2595,6 +2950,8 @@
 
         editDraftPhotos = Array.isArray(product.images) && product.images.length > 0 ? [...product.images] : product.image ? [product.image] : [];
         editDraftVideos = Array.isArray(product.videos) ? [...product.videos] : [];
+        aiEditCandidates = [];
+        renderAiCandidateTray('edit');
         renderMediaPreviews(editDraftPhotos, editDraftVideos, 'admin-edit-gallery-preview', 'admin-edit-videos-preview', 'admin-edit-file-status', 'admin-edit-video-status');
       }
 
@@ -2696,6 +3053,10 @@
         document.getElementById('open-my-orders-btn')?.addEventListener('click', () => { renderMyOrdersModal(); openModal('my-orders-modal'); });
         document.getElementById('close-my-orders-btn')?.addEventListener('click', () => closeModal('my-orders-modal'));
 
+        // Botões de Geração de Fotos Realistas por IA
+        document.getElementById('ai-new-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('new'));
+        document.getElementById('ai-edit-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('edit'));
+
         document.addEventListener('change', (e) => {
           const receiptInput = e.target.closest('.order-receipt-input');
           if (receiptInput) {
@@ -2739,6 +3100,42 @@
         });
 
         document.addEventListener('click', (e) => {
+          const aiApproveBtn = e.target.closest('.ai-approve-photo-btn');
+          if (aiApproveBtn) {
+            handleApproveAiPhoto(
+              aiApproveBtn.getAttribute('data-ai-mode'),
+              Number(aiApproveBtn.getAttribute('data-ai-idx'))
+            );
+            return;
+          }
+
+          const aiRegenBtn = e.target.closest('.ai-regenerate-photo-btn');
+          if (aiRegenBtn) {
+            handleRegenerateSingleAiPhoto(
+              aiRegenBtn.getAttribute('data-ai-mode'),
+              Number(aiRegenBtn.getAttribute('data-ai-idx'))
+            );
+            return;
+          }
+
+          const removeDraftBtn = e.target.closest('.remove-draft-photo-btn');
+          if (removeDraftBtn) {
+            const isNewBox = removeDraftBtn.getAttribute('data-remove-draft-mode') === 'new';
+            const rIdx = Number(removeDraftBtn.getAttribute('data-remove-draft-idx'));
+            if (isNewBox) {
+              newDraftPhotos.splice(rIdx, 1);
+              document.getElementById('admin-new-image').value = newDraftPhotos[0] || '';
+              renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
+              renderAiCandidateTray('new');
+            } else {
+              editDraftPhotos.splice(rIdx, 1);
+              document.getElementById('admin-edit-image').value = editDraftPhotos[0] || '';
+              renderMediaPreviews(editDraftPhotos, editDraftVideos, 'admin-edit-gallery-preview', 'admin-edit-videos-preview', 'admin-edit-file-status', 'admin-edit-video-status');
+              renderAiCandidateTray('edit');
+            }
+            return;
+          }
+
           const catBtn = e.target.closest('.category-pill-btn');
           if (catBtn) {
             state.selectedCategory = catBtn.getAttribute('data-category') || 'Todos';
@@ -2886,6 +3283,20 @@
             updateBadges();
             closeModal('purchase-modal');
             showToast('Pedido da sacola aprovado automaticamente!', 'success');
+            return;
+          }
+
+          if (e.target.closest('#prev-page-btn')) {
+            if (state.currentPage > 1) {
+              state.currentPage -= 1;
+              renderProducts();
+            }
+            return;
+          }
+
+          if (e.target.closest('#next-page-btn')) {
+            state.currentPage += 1;
+            renderProducts();
             return;
           }
 
@@ -3059,13 +3470,12 @@
         document.getElementById('admin-edit-select')?.addEventListener('change', (e) => fillAdminEditForm(e.target.value));
 
         document.getElementById('admin-edit-files')?.addEventListener('change', (e) => {
-          const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS);
+          const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - editDraftPhotos.length);
           if (!files.length) return;
-          editDraftPhotos = [];
           let done = 0;
           files.forEach((f) => {
             readFileAsDataURL(f, (url) => {
-              editDraftPhotos.push(url);
+              if (editDraftPhotos.length < MAX_PHOTOS) editDraftPhotos.push(url);
               done++;
               if (done === files.length) {
                 document.getElementById('admin-edit-image').value = editDraftPhotos[0] || '';
@@ -3092,13 +3502,12 @@
         });
 
         document.getElementById('admin-new-files')?.addEventListener('change', (e) => {
-          const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS);
+          const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - newDraftPhotos.length);
           if (!files.length) return;
-          newDraftPhotos = [];
           let done = 0;
           files.forEach((f) => {
             readFileAsDataURL(f, (url) => {
-              newDraftPhotos.push(url);
+              if (newDraftPhotos.length < MAX_PHOTOS) newDraftPhotos.push(url);
               done++;
               if (done === files.length) {
                 document.getElementById('admin-new-image').value = newDraftPhotos[0] || '';
@@ -3166,7 +3575,7 @@
         document.getElementById('admin-create-product-form')?.addEventListener('submit', (e) => {
           e.preventDefault();
           if (newDraftPhotos.length === 0) {
-            showToast('Selecione ao menos 1 foto (até 10 fotos).', 'warning');
+            showToast('Selecione ou gere ao menos 1 foto (até 10 fotos).', 'warning');
             return;
           }
           const oldVal = parseFloat(document.getElementById('admin-new-old-price').value);
@@ -3203,6 +3612,8 @@
           e.target.reset();
           newDraftPhotos = [];
           newDraftVideos = [];
+          aiNewCandidates = [];
+          renderAiCandidateTray('new');
           renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
           showToast('Novo produto cadastrado na vitrine!', 'success');
         });
