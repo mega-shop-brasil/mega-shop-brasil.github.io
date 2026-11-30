@@ -1373,15 +1373,20 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'megashop_cliente_vitrine_v13';
+      const STORAGE_KEY = 'megashop_cliente_vitrine_v14';
       const SITE_TEXTS_KEY = 'megashop_site_texts_v5';
       const ADMIN_SESSION_KEY = 'megashop_admin_session_v4';
       const PENDING_EXTERNAL_KEY = 'megashop_pending_external_click_v1';
-      const MIN_SOLD = 1001;
       const ITEMS_PER_PAGE = 15;
       const MAX_PHOTOS = 10;
       const MAX_VIDEOS = 5;
       const AUTO_SALES_INTERVAL_MS = 60000; // A cada 1 minuto
+
+      const DISTINCT_SOLD_BASE = [
+        48000, 63500, 82400, 95200, 114800, 54300, 71900, 128600,
+        59700, 88100, 104500, 67200, 139400, 51800, 76400, 152900,
+        61200, 91600, 118300, 84700, 146200, 56900, 99800, 163500,
+      ];
 
       const QUALITY_OPTIONS = [
         'Produto Original',
@@ -1453,7 +1458,7 @@
           price: 59.90,
           oldPrice: 89.90,
           rating: 4.8,
-          sold: 1001,
+          sold: 48000,
           freeShipping: true,
           qualityLabel: 'Produto Original',
           productOrigin: 'normal',
@@ -1473,7 +1478,7 @@
           price: 279.90,
           oldPrice: 389.90,
           rating: 4.9,
-          sold: 1004,
+          sold: 63500,
           freeShipping: true,
           qualityLabel: 'Produto Original',
           productOrigin: 'normal',
@@ -1494,9 +1499,27 @@
       let editDraftVideos = [];
       let buyerCursor = 0;
 
-      function normalizeSoldCount(value) {
+      function getDistinctFallbackSold(index, seedStr = '') {
+        const base = DISTINCT_SOLD_BASE[index % DISTINCT_SOLD_BASE.length];
+        let hashOffset = 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          hashOffset = (hashOffset + seedStr.charCodeAt(i) * 37) % 9500;
+        }
+        return base + hashOffset;
+      }
+
+      function normalizeSoldCount(value, index = 0, seedStr = '') {
         const parsed = parseInt(value, 10);
-        return Number.isNaN(parsed) || parsed < MIN_SOLD ? MIN_SOLD : parsed;
+        if (Number.isNaN(parsed) || parsed < 45000) {
+          return getDistinctFallbackSold(index, seedStr);
+        }
+        return parsed;
+      }
+
+      function formatSoldWithK(soldValue) {
+        const num = Math.max(48000, parseInt(soldValue, 10) || 48000);
+        const formattedNumber = num.toLocaleString('pt-BR');
+        return `+${formattedNumber} K vendidos`;
       }
 
       function normalizeQualityLabel(val) {
@@ -1504,16 +1527,23 @@
       }
 
       function normalizeProducts(list) {
-        return list.map((item) => {
+        const usedCounts = new Set();
+        return list.map((item, idx) => {
           const imgs = Array.isArray(item.images) && item.images.length > 0
             ? item.images.slice(0, MAX_PHOTOS)
             : item.image
             ? [item.image]
             : [];
           const vids = Array.isArray(item.videos) ? item.videos.slice(0, MAX_VIDEOS) : [];
+          let soldVal = normalizeSoldCount(item.sold, idx, String(item.id || item.name || idx));
+          while (usedCounts.has(soldVal)) {
+            soldVal += 1350 + ((idx * 271) % 3900);
+          }
+          usedCounts.add(soldVal);
+
           return {
             ...item,
-            sold: normalizeSoldCount(item.sold),
+            sold: soldVal,
             qualityLabel: normalizeQualityLabel(item.qualityLabel),
             productOrigin: item.productOrigin === 'afiliado' ? 'afiliado' : 'normal',
             paymentType: item.paymentType || 'Mercado Pago',
@@ -1530,11 +1560,11 @@
 
       function buildInitialLiveFeed(productsList) {
         return BUYER_POOL.map((b, idx) => {
-          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix' };
+          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix', sold: 48000 };
           return {
             name: b.name,
             city: b.city,
-            item: prod.name,
+            item: `${prod.name} (${formatSoldWithK(prod.sold)})`,
             ago: idx === 0 ? 'agora mesmo' : `há ${idx + 1} min`,
           };
         });
@@ -1692,15 +1722,16 @@
         }, 3200);
       }
 
-      // Incremento gradual a cada 1 minuto (60s) para cada produto + novo comprador surgindo
+      // Incremento gradual a cada 1 minuto com ritmos diferentes por produto
       function runGradualMinuteSalesTick() {
         if (!Array.isArray(state.products) || state.products.length === 0) return;
 
-        state.products = state.products.map((prod) => {
-          const currentSold = normalizeSoldCount(prod.sold);
+        state.products = state.products.map((prod, idx) => {
+          const currentSold = normalizeSoldCount(prod.sold, idx, String(prod.id || prod.name || idx));
+          const step = 1 + ((idx * 3) % 7); // Cada produto varia de forma distinta e gradual
           return {
             ...prod,
-            sold: currentSold + 1,
+            sold: currentSold + step,
           };
         });
 
@@ -1711,7 +1742,7 @@
         state.liveShoppers.unshift({
           name: buyer.name,
           city: buyer.city,
-          item: `${featuredProd.name} (total: ${featuredProd.sold} vendidos)`,
+          item: `${featuredProd.name} (${formatSoldWithK(featuredProd.sold)})`,
           ago: 'agora mesmo',
         });
         if (state.liveShoppers.length > 24) {
@@ -1734,9 +1765,10 @@
         const defaultChoice = linkMode === 'externo' ? 'tradicional' : 'exclusiva';
         const internalChannel = defaultChoice === 'exclusiva' ? 'Link Preferencial / Afiliado' : 'Link Externo';
 
-        const prodRef = state.products.find((p) => p.id === product.id);
-        if (prodRef) {
-          prodRef.sold = normalizeSoldCount(prodRef.sold) + 1;
+        const prodIdx = state.products.findIndex((p) => p.id === product.id);
+        if (prodIdx >= 0) {
+          const prodRef = state.products[prodIdx];
+          prodRef.sold = normalizeSoldCount(prodRef.sold, prodIdx, String(prodRef.id)) + 1;
         }
 
         const buyerName = state.customer?.name || BUYER_POOL[buyerCursor % BUYER_POOL.length].name;
@@ -2008,7 +2040,7 @@
         const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
         grid.innerHTML = pageItems
-          .map((product) => {
+          .map((product, idx) => {
             const isFav = state.favorites.includes(product.id);
             const hasOld = product.oldPrice && Number(product.oldPrice) > Number(product.price);
             const discountPct = hasOld
@@ -2017,6 +2049,7 @@
             const commentsCount = Array.isArray(product.comments) ? product.comments.length : 0;
             const qualityText = normalizeQualityLabel(product.qualityLabel);
             const showQualityBadge = product.freeShipping !== false;
+            const soldNum = normalizeSoldCount(product.sold, startIdx + idx, String(product.id || product.name));
 
             return `
               <article class="product-card bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col justify-between shadow-2xs">
@@ -2049,7 +2082,7 @@
                       <div class="flex items-center gap-0.5">${renderStarsHTML(product.rating)}</div>
                       <span class="font-extrabold text-ml-text">${Number(product.rating).toFixed(1)}</span>
                       <span class="text-gray-400">|</span>
-                      <span class="text-ml-muted font-semibold">+${normalizeSoldCount(product.sold)} vendidos</span>
+                      <span class="text-ml-muted font-semibold">${escapeHTML(formatSoldWithK(soldNum))}</span>
                     </div>
                     <div class="pt-1">
                       ${hasOld ? `<span class="block text-[11px] text-gray-400 line-through">${formatBRL(product.oldPrice)}</span>` : ''}
@@ -2573,13 +2606,13 @@
 
         document.getElementById('admin-products-list').innerHTML = state.products
           .map(
-            (p) => `
+            (p, idx) => `
             <div class="p-2.5 flex items-center justify-between gap-2 hover:bg-gray-50">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img src="${escapeHTML(p.image)}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-gray-200" />
                 <div class="min-w-0">
                   <p class="font-bold text-ml-text truncate">${escapeHTML(p.name)}</p>
-                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)} • ${escapeHTML(normalizeQualityLabel(p.qualityLabel))} • +${normalizeSoldCount(p.sold)} vendidos • ${formatBRL(p.price)}</p>
+                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)} • ${escapeHTML(normalizeQualityLabel(p.qualityLabel))} • ${escapeHTML(formatSoldWithK(normalizeSoldCount(p.sold, idx, String(p.id))))} • ${formatBRL(p.price)}</p>
                 </div>
               </div>
               <button type="button" data-admin-pick-id="${escapeHTML(p.id)}" class="admin-pick-product-btn px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-ml-blue font-bold text-[11px] cursor-pointer shrink-0">Editar</button>
@@ -3137,14 +3170,16 @@
             return;
           }
           const oldVal = parseFloat(document.getElementById('admin-new-old-price').value);
+          const newId = `prod-${Date.now()}`;
+          const newName = document.getElementById('admin-new-name').value.trim();
           const newProduct = {
-            id: `prod-${Date.now()}`,
-            name: document.getElementById('admin-new-name').value.trim(),
+            id: newId,
+            name: newName,
             category: document.getElementById('admin-new-category').value,
             price: parseFloat(document.getElementById('admin-new-price').value) || 0,
             oldPrice: !Number.isNaN(oldVal) && oldVal > 0 ? oldVal : null,
             rating: 5.0,
-            sold: MIN_SOLD,
+            sold: normalizeSoldCount(0, state.products.length, newId + newName),
             freeShipping: document.getElementById('admin-new-free-shipping').checked,
             qualityLabel: normalizeQualityLabel(document.getElementById('admin-new-quality-label').value),
             productOrigin: document.getElementById('admin-new-product-origin').value,
@@ -3159,6 +3194,7 @@
           };
 
           state.products.unshift(newProduct);
+          state.products = normalizeProducts(state.products);
           state.currentPage = 1;
           saveState();
           upsertProductSupabase(newProduct);
@@ -3199,7 +3235,7 @@
                 price: Number(r.price || 0),
                 oldPrice: r.old_price != null ? Number(r.old_price) : null,
                 rating: r.rating != null ? Number(r.rating) : 5.0,
-                sold: normalizeSoldCount(r.sold),
+                sold: normalizeSoldCount(r.sold, idx, String(r.id || r.name || idx)),
                 freeShipping: Boolean(r.free_shipping ?? true),
                 qualityLabel: normalizeQualityLabel(r.quality_label || r.qualityLabel),
                 productOrigin: r.product_origin === 'afiliado' ? 'afiliado' : 'normal',
