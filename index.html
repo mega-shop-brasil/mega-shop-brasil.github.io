@@ -188,7 +188,7 @@
             <input
               type="text"
               id="search-input"
-              placeholder="Buscar produtos, categorias ou ofertas..."
+              placeholder="Buscar produtos, categorias ou subcategorias..."
               aria-label="Buscar produtos"
               class="w-full py-2.5 pl-4 pr-10 text-xs sm:text-sm text-ml-text placeholder-gray-400 focus:outline-none"
             />
@@ -306,9 +306,12 @@
     </div>
   </section>
 
-  <!-- Categorias -->
-  <section aria-label="Categorias" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3.5">
+  <!-- Categorias e Subcategorias -->
+  <section aria-label="Categorias e Subcategorias" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3.5 space-y-2">
     <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+    <div id="subcategory-pills-wrapper" class="hidden rounded-xl bg-white border border-gray-200 px-3 py-2 shadow-2xs">
+      <div class="flex items-center gap-2 overflow-x-auto" id="subcategory-pills"></div>
+    </div>
   </section>
 
   <!-- Aviso de frete -->
@@ -1168,7 +1171,7 @@
             <select id="admin-edit-select" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white font-semibold text-ml-text focus:outline-none focus:border-ml-blue"></select>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="admin-edit-name" class="block font-bold text-ml-text mb-1">Nome do Produto *</label>
               <input type="text" id="admin-edit-name" required class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue" />
@@ -1176,6 +1179,10 @@
             <div>
               <label for="admin-edit-category" class="block font-bold text-ml-text mb-1">Categoria *</label>
               <select id="admin-edit-category" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue"></select>
+            </div>
+            <div>
+              <label for="admin-edit-subcategory" class="block font-bold text-ml-text mb-1">Subcategoria *</label>
+              <select id="admin-edit-subcategory" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue"></select>
             </div>
           </div>
 
@@ -1303,7 +1310,7 @@
             <i class="fa-solid fa-circle-plus text-shopee-orange"></i> Cadastrar Novo Produto
           </h4>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="admin-new-name" class="block font-bold text-ml-text mb-1">Nome do Novo Produto *</label>
               <input type="text" id="admin-new-name" required placeholder="Ex: Cafeteira Elétrica Inox 110V" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue" />
@@ -1311,6 +1318,10 @@
             <div>
               <label for="admin-new-category" class="block font-bold text-ml-text mb-1">Categoria *</label>
               <select id="admin-new-category" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue"></select>
+            </div>
+            <div>
+              <label for="admin-new-subcategory" class="block font-bold text-ml-text mb-1">Subcategoria *</label>
+              <select id="admin-new-subcategory" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue"></select>
             </div>
           </div>
 
@@ -1439,7 +1450,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'megashop_cliente_vitrine_v15';
+      const STORAGE_KEY = 'megashop_cliente_vitrine_v16';
       const SITE_TEXTS_KEY = 'megashop_site_texts_v5';
       const ADMIN_SESSION_KEY = 'megashop_admin_session_v4';
       const PENDING_EXTERNAL_KEY = 'megashop_pending_external_click_v1';
@@ -1462,17 +1473,300 @@
         'Réplica',
       ];
 
-      const CATEGORIES = [
-        'Todos', 'Roupas Masculinas', 'Roupas Femininas', 'Roupas Infantil',
-        'Roupas Infantil Feminino', 'Roupas Infantil Masculino', 'Sapatos e Calçados',
-        'Calçados Infantil', 'Tênis Masculino', 'Tênis Feminino', 'Celulares',
-        'Acessórios Celular', 'Smartwatch', 'Tecnologia', 'Eletrônicos',
-        'Games & Jogos', 'Filmes & Entretenimento', 'Acessórios', 'Acessórios Feminino',
-        'Acessórios Masculino', 'Acessórios Infantil', 'Bijuterias', 'Academia & Fitness',
-        'Cosméticos', 'Cuidados Pessoais', 'Beleza & Saúde', 'Suplementos & Emagrecimento',
-        'Brinquedos', 'Cursos de Especialização', 'Info-produtos', 'Ferramentas de Trabalho',
-        'Casa', 'Casa & Cozinha', 'Cama, Mesa & Banho', 'Eletro', 'Produtos Diversos',
-      ];
+      const CATEGORY_TREE = {
+        'Acessórios para Veículos': [
+          'Peças de Carros e Caminhonetes',
+          'Peças de Motos e Quadriciclos',
+          'Pneus e Acessórios',
+          'Som Automotivo',
+          'Acessórios de Carros e Caminhonetes',
+          'Acessórios para Motos',
+          'Ferramentas para Veículos',
+          'Navegadores GPS',
+          'Óleos e Fluidos',
+        ],
+        'Agro': [
+          'Produção Animal',
+          'Agricultura',
+          'Armazenamento',
+          'Infraestrutura Rural',
+          'Máquinas Agrícolas',
+          'Sementes',
+          'Fertilizantes e Pesticidas',
+        ],
+        'Alimentos e Bebidas': [
+          'Bebidas',
+          'Mercearia',
+          'Frescos',
+          'Congelados',
+          'Comida Preparada e Catering',
+          'Cafés, Chás e Infusões',
+          'Doces e Chocolates',
+        ],
+        'Animais': [
+          'Cães',
+          'Gatos',
+          'Peixes',
+          'Aves',
+          'Roedores',
+          'Répteis',
+          'Cavalos',
+          'Rações',
+          'Petiscos',
+          'Higiene',
+          'Brinquedos e Acessórios',
+        ],
+        'Antiguidades e Coleções': [
+          'Antiguidades',
+          'Colecionáveis',
+          'Moedas e Cédulas',
+          'Filatelia',
+          'Militaria',
+          'Pôsteres',
+          'Bandeiras',
+        ],
+        'Arte, Papelaria e Armarinho': [
+          'Materiais Escolares',
+          'Artigos de Escritório',
+          'Arte e Trabalhos Manuais',
+          'Merceria',
+          'Espelhos e Molduras',
+        ],
+        'Bebês': [
+          'Fraldas e Higiene do Bebê',
+          'Alimentação e Amamentação',
+          'Passeio do Bebê (carrinhos, bebês conforto)',
+          'Quarto do Bebê',
+          'Roupas de Bebê',
+          'Brinquedos para Bebês',
+          'Segurança para Bebês',
+        ],
+        'Beleza e Cuidado Pessoal': [
+          'Cuidados com o Cabelo',
+          'Perfumes e Fragrâncias',
+          'Maquiagem',
+          'Cuidados com a Pele',
+          'Higiene Pessoal',
+          'Barbearia',
+          'Manicure e Pedicure',
+          'Cosméticos',
+          'Eletrodomésticos de Beleza',
+        ],
+        'Brinquedos e Hobbies': [
+          'Bonecos e Bonecas',
+          'Jogos de Tabuleiro e Cartas',
+          'Veículos de Brinquedo',
+          'Brinquedos de Construção',
+          'Pelúcias',
+          'Brinquedos de Água e Praia',
+          'Hobbies',
+          'Modelismo',
+        ],
+        'Calçados, Roupas e Bolsas': [
+          'Calçados',
+          'Camisetas',
+          'Blusas',
+          'Calças',
+          'Vestidos',
+          'Bermudas e Shorts',
+          'Moda Íntima e Lingerie',
+          'Moda Praia',
+          'Moda Fitness',
+          'Malas e Bolsas',
+          'Acessórios de Moda',
+        ],
+        'Câmeras e Acessórios': [
+          'Câmeras de segurança',
+          'Lentes e Filtros',
+          'Acessórios para Câmeras',
+          'Tripés e Suportes',
+          'Iluminação de Estúdio',
+          'Filmadoras',
+          'Drones e Acessórios',
+        ],
+        'Carros, Motos e Outros': [
+          'Carros e Caminhonetes',
+          'Motos',
+          'Caminhões',
+          'Ônibus',
+          'Náutica',
+          'Veículos Pesados',
+          'Consórcios',
+        ],
+        'Casa, Móveis e Decoração': [
+          'Móveis para Casa',
+          'Cozinha',
+          'Cama, Mesa e Banho',
+          'Iluminação Residencial',
+          'Enfeites e Decoração da Casa',
+          'Organização para Casa',
+          'Jardim e Ar Livre',
+          'Segurança para Casa',
+          'Banheiros',
+        ],
+        'Celulares e Telefones': [
+          'Celulares e Smartphones',
+          'Acessórios para Celulares (capas, películas, carregadores, cabos)',
+          'Smartwatches e Acessórios',
+          'Telefonia Fixa e Sem Fio',
+          'Peças para Celular',
+        ],
+        'Construção': [
+          'Materiais de Obra',
+          'Mobiliário para Banheiros',
+          'Mobiliário para Cozinhas',
+          'Pisos e Revestimentos',
+          'Aberturas para portas e janelas',
+          'Encanamento',
+          'Energia Elétrica',
+          'Pintura',
+        ],
+        'Eletrodomésticos': [
+          'Refrigeração (geladeiras, freezers)',
+          'Cocção (fogões, cooktops, fornos)',
+          'Lavagem (máquinas de lavar, secadoras)',
+          'Pequenos Eletrodomésticos (airfryers, liquidificadores, cafeteiras)',
+          'Ar e Ventilação (ar-condicionado, ventiladores)',
+          'Cuidado Pessoal (secadores, chapinhas)',
+        ],
+        'Eletrônicos, Áudio e Vídeo': [
+          'TVs e Vídeo',
+          'Áudio (caixas de som, soundbars, fones de ouvido)',
+          'Home Theater',
+          'Pilhas e Carregadores',
+          'Controles Remotos',
+          'Projetores e Telas',
+          'Cabos',
+        ],
+        'Esportes e Fitness': [
+          'Fitness e Musculação',
+          'Ciclismo',
+          'Futebol',
+          'Corrida',
+          'Camping',
+          'Caça e Pesca',
+          'Artes Marciais e Boxe',
+          'Natação',
+          'Patins e Skates',
+          'Suplementos e Shakers',
+        ],
+        'Ferramentas': [
+          'Ferramentas Elétricas',
+          'Ferramentas Manuais',
+          'Ferramentas Pneumáticas',
+          'Ferramentas Industriais',
+          'Medições e Instrumentação',
+          'Acessórios para Ferramentas',
+          'Caixas e Organizadores',
+        ],
+        'Festas e Lembrancinhas': [
+          'Decoração de Festa',
+          'Lembrancinhas',
+          'Descartáveis para Festa',
+          'Artigos para Festas',
+          'Fantasias e Cosplay',
+          'Convites',
+        ],
+        'Games': [
+          'Consoles',
+          'Video Games',
+          'Jogos Físicos e Digitais',
+          'Acessórios para Consoles',
+          'Controles e Joysticks',
+          'Peças para Consoles',
+          'Fliperamas e Arcade',
+        ],
+        'Imóveis': [
+          'Apartamentos',
+          'Casas',
+          'Terrenos',
+          'Salas Comerciais',
+          'Sítios e Chácaras',
+          'Galpões (venda e aluguel)',
+        ],
+        'Indústria e Comércio': [
+          'Equipamento para Comércios (balanças, leitores, vitrines)',
+          'Embalagem e Logística',
+          'Segurança Laboral (EPIs)',
+          'Gastronomia e Hotelaria',
+          'Equipamento Médico',
+          'Ferramentas Industriais',
+        ],
+        'Informática': [
+          'Notebooks e Acessórios',
+          'PC de Mesa',
+          'Componentes para PC (placas de vídeo, processadores, memórias, SSDs)',
+          'Monitores e Acessórios',
+          'Impressão (impressoras e cartuchos)',
+          'Conectividade e Redes',
+          'Periféricos de PC (mouses, teclados, webcams)',
+          'Armazenamento',
+          'Softwares',
+        ],
+        'Ingressos': [
+          'Shows',
+          'Eventos Esportivos',
+          'Teatro',
+          'Outros Ingressos',
+        ],
+        'Instrumentos Musicais': [
+          'Violões, Guitarras e Baixos',
+          'Teclados e Pianos',
+          'Baterias e Percussão',
+          'Equipamento para DJs',
+          'Estúdio de Gravação',
+          'Microfones e Amplificadores',
+          'Instrumentos de Sopro e Cordas',
+        ],
+        'Joias e Relógios': [
+          'Relógios',
+          'Joias e Bijuterias',
+          'Piercings',
+          'Canetas e Lapiseiras de Luxo',
+          'Expositores e Porta-Joias',
+        ],
+        'Livros, Revistas e Comics': [
+          'Livros Físicos',
+          'Mangás',
+          'HQs e Comics',
+          'Revistas',
+          'E-books',
+        ],
+        'Música, Filmes e Seriados': [
+          'Música (CDs, Vinis, DVDs musicais)',
+          'Filmes e Seriados (DVDs, Blu-rays)',
+        ],
+        'Saúde': [
+          'Cuidado da Saúde (termômetros, medidores de pressão, inaladores)',
+          'Mobilidade (cadeiras de rodas, muletas)',
+          'Ortopedia',
+          'Suplementos Alimentares',
+          'Massagem',
+          'Equipamento Médico',
+          'Farmácia',
+        ],
+        'Serviços': [
+          'Beleza e Estética',
+          'Festas e Eventos',
+          'Manutenção de Veículos',
+          'Reformas e Reparos',
+          'Serviços Técnicos',
+          'Transporte e Mudanças',
+        ],
+        'Mais Categorias': [
+          'Adultos',
+          'Criptomoedas',
+          'Esoterismo e Ocultismo',
+          'Artigos para Fumantes',
+          'Outros',
+        ],
+      };
+
+      const CATEGORIES = ['Todos', ...Object.keys(CATEGORY_TREE)];
+
+      function getSubcategoriesFor(categoryName) {
+        return Array.isArray(CATEGORY_TREE[categoryName]) ? CATEGORY_TREE[categoryName] : ['Outros'];
+      }
 
       const TEXT_FIELD_LABELS = {
         brand_title: 'Nome Principal da Loja (Topo)',
@@ -1520,7 +1814,8 @@
         {
           id: 'prod-1',
           name: 'Camiseta Masculina Algodão Premium Slim Fit',
-          category: 'Roupas Masculinas',
+          category: 'Calçados, Roupas e Bolsas',
+          subcategory: 'Camisetas',
           price: 59.90,
           oldPrice: 89.90,
           rating: 4.8,
@@ -1540,7 +1835,8 @@
         {
           id: 'prod-2',
           name: 'Fritadeira Elétrica Sem Óleo Air Fryer 4L Inox',
-          category: 'Eletro',
+          category: 'Eletrodomésticos',
+          subcategory: 'Pequenos Eletrodomésticos (airfryers, liquidificadores, cafeteiras)',
           price: 279.90,
           oldPrice: 389.90,
           rating: 4.9,
@@ -1594,6 +1890,19 @@
         return QUALITY_OPTIONS.includes(val) ? val : 'Produto Original';
       }
 
+      function normalizeCategoryAndSubcategory(rawCat, rawSub) {
+        const validCat = Object.prototype.hasOwnProperty.call(CATEGORY_TREE, rawCat)
+          ? rawCat
+          : 'Mais Categorias';
+        const validSubs = getSubcategoriesFor(validCat);
+        const validSub = rawSub && validSubs.includes(rawSub)
+          ? rawSub
+          : validCat === 'Mais Categorias'
+          ? 'Outros'
+          : validSubs[0];
+        return { category: validCat, subcategory: validSub };
+      }
+
       function normalizeProducts(list) {
         const usedCounts = new Set();
         return list.map((item, idx) => {
@@ -1609,8 +1918,12 @@
           }
           usedCounts.add(soldVal);
 
+          const normalizedCatPair = normalizeCategoryAndSubcategory(item.category, item.subcategory);
+
           return {
             ...item,
+            category: normalizedCatPair.category,
+            subcategory: normalizedCatPair.subcategory,
             sold: soldVal,
             qualityLabel: normalizeQualityLabel(item.qualityLabel),
             productOrigin: item.productOrigin === 'afiliado' ? 'afiliado' : 'normal',
@@ -1626,7 +1939,6 @@
         });
       }
 
-      // Simula compras usando EXCLUSIVAMENTE produtos cadastrados na loja
       function buildRegisteredProductLiveFeed(productsList) {
         const registered = Array.isArray(productsList) && productsList.length > 0 ? productsList : [];
         if (registered.length === 0) return [];
@@ -1738,6 +2050,7 @@
         customerNotifications: persisted.customerNotifications,
         pendingExternalPrompt: persisted.pendingExternalPrompt,
         selectedCategory: 'Todos',
+        selectedSubcategory: 'Todas',
         searchQuery: '',
         currentPage: 1,
         isAdminAuthenticated: false,
@@ -2010,7 +2323,8 @@
       async function handleGenerateAiBatch(mode) {
         const isNew = mode === 'new';
         const name = document.getElementById(isNew ? 'admin-new-name' : 'admin-edit-name')?.value.trim();
-        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Produtos Diversos';
+        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Mais Categorias';
+        const subcategory = document.getElementById(isNew ? 'admin-new-subcategory' : 'admin-edit-subcategory')?.value || '';
         const description = document.getElementById(isNew ? 'admin-new-description' : 'admin-edit-description')?.value.trim();
         const count = Math.min(MAX_PHOTOS, Math.max(1, parseInt(document.getElementById(isNew ? 'ai-new-batch-count' : 'ai-edit-batch-count')?.value || '3', 10)));
         const statusEl = document.getElementById(isNew ? 'ai-new-status' : 'ai-edit-status');
@@ -2027,12 +2341,13 @@
           statusEl.textContent = `Gerando ${count} foto(s) realista(s) pela descrição... aguarde alguns segundos.`;
         }
 
+        const catLabel = subcategory ? `${category} - ${subcategory}` : category;
         const listRef = isNew ? aiNewCandidates : aiEditCandidates;
         for (let i = 0; i < count; i++) {
           if (statusEl) {
             statusEl.textContent = `Gerando foto realista ${i + 1} de ${count}...`;
           }
-          const dataUrl = await generateRealisticProductPhoto(name || 'Produto', category, description, listRef.length + i);
+          const dataUrl = await generateRealisticProductPhoto(name || 'Produto', catLabel, description, listRef.length + i);
           listRef.push({ id: `ai-${Date.now()}-${i}`, dataUrl });
           renderAiCandidateTray(mode);
         }
@@ -2049,7 +2364,8 @@
         if (!listRef[idx]) return;
 
         const name = document.getElementById(isNew ? 'admin-new-name' : 'admin-edit-name')?.value.trim() || 'Produto';
-        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Produtos Diversos';
+        const category = document.getElementById(isNew ? 'admin-new-category' : 'admin-edit-category')?.value || 'Mais Categorias';
+        const subcategory = document.getElementById(isNew ? 'admin-new-subcategory' : 'admin-edit-subcategory')?.value || '';
         const description = document.getElementById(isNew ? 'admin-new-description' : 'admin-edit-description')?.value.trim() || '';
         const statusEl = document.getElementById(isNew ? 'ai-new-status' : 'ai-edit-status');
 
@@ -2058,7 +2374,8 @@
           statusEl.textContent = `Gerando nova foto realista do zero para a Opção #${idx + 1}...`;
         }
 
-        const newUrl = await generateRealisticProductPhoto(name, category, description, idx + Math.floor(Math.random() * 20));
+        const catLabel = subcategory ? `${category} - ${subcategory}` : category;
+        const newUrl = await generateRealisticProductPhoto(name, catLabel, description, idx + Math.floor(Math.random() * 20));
         listRef[idx] = { id: `ai-${Date.now()}-${idx}`, dataUrl: newUrl };
         renderAiCandidateTray(mode);
 
@@ -2307,7 +2624,6 @@
         }
       }
 
-      // Renderiza apenas compras simuladas de produtos cadastrados na loja
       function renderLiveShoppers() {
         const track = document.getElementById('live-shoppers-track');
         if (!track) return;
@@ -2338,7 +2654,10 @@
 
       function renderCategories() {
         const container = document.getElementById('category-pills');
+        const subWrapper = document.getElementById('subcategory-pills-wrapper');
+        const subContainer = document.getElementById('subcategory-pills');
         if (!container) return;
+
         container.innerHTML = CATEGORIES.map((cat) => {
           const active = state.selectedCategory === cat;
           return `
@@ -2353,18 +2672,53 @@
             </button>
           `;
         }).join('');
+
+        if (subWrapper && subContainer) {
+          if (state.selectedCategory === 'Todos' || !CATEGORY_TREE[state.selectedCategory]) {
+            subWrapper.classList.add('hidden');
+            subContainer.innerHTML = '';
+          } else {
+            const subs = ['Todas', ...getSubcategoriesFor(state.selectedCategory)];
+            subWrapper.classList.remove('hidden');
+            subContainer.innerHTML =
+              `<span class="text-[11px] font-extrabold text-ml-muted whitespace-nowrap shrink-0 mr-1"><i class="fa-solid fa-layer-group text-ml-blue mr-1"></i>Subcategorias:</span>` +
+              subs
+                .map((sub) => {
+                  const activeSub = state.selectedSubcategory === sub;
+                  return `
+                    <button
+                      type="button"
+                      data-subcategory="${escapeHTML(sub)}"
+                      class="subcategory-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer transition shrink-0 ${
+                        activeSub
+                          ? 'bg-ml-blue text-white shadow-2xs'
+                          : 'bg-gray-100 hover:bg-blue-50 text-ml-text'
+                      }"
+                    >
+                      ${escapeHTML(sub)}
+                    </button>
+                  `;
+                })
+                .join('');
+          }
+        }
       }
 
       function getFilteredProducts() {
         const q = state.searchQuery.trim().toLowerCase();
         return state.products.filter((p) => {
           const matchCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+          const matchSub =
+            state.selectedCategory === 'Todos' ||
+            state.selectedSubcategory === 'Todas' ||
+            p.subcategory === state.selectedSubcategory;
           const matchQuery =
             !q ||
             p.name.toLowerCase().includes(q) ||
             p.category.toLowerCase().includes(q) ||
+            (p.subcategory && p.subcategory.toLowerCase().includes(q)) ||
             (p.description && p.description.toLowerCase().includes(q));
-          return matchCat && matchQuery;
+          return matchCat && matchSub && matchQuery;
         });
       }
 
@@ -2447,7 +2801,10 @@
                   </div>
 
                   <div class="p-3 sm:p-3.5 space-y-1.5">
-                    <span class="inline-block px-2 py-0.5 rounded-md bg-gray-100 text-ml-muted text-[10px] font-bold">${escapeHTML(product.category)}</span>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="inline-block px-2 py-0.5 rounded-md bg-gray-100 text-ml-muted text-[10px] font-bold">${escapeHTML(product.category)}</span>
+                      ${product.subcategory ? `<span class="inline-block px-2 py-0.5 rounded-md bg-blue-50 text-ml-blue text-[10px] font-bold">${escapeHTML(product.subcategory)}</span>` : ''}
+                    </div>
                     <h2 class="font-bold text-xs sm:text-sm text-ml-text line-clamp-2 leading-snug min-h-[2.4rem]">${escapeHTML(product.name)}</h2>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                       <div class="flex items-center gap-0.5">${renderStarsHTML(product.rating)}</div>
@@ -2603,6 +2960,7 @@
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold text-ml-muted">${escapeHTML(product.category)}</span>
+                ${product.subcategory ? `<span class="text-[10px] font-bold text-ml-blue">• ${escapeHTML(product.subcategory)}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-md ${getQualityBadgeStyle(qualityText)} text-[9.5px] font-extrabold">${escapeHTML(qualityText)}</span>
               </div>
               <h4 class="font-bold text-xs sm:text-sm text-ml-text leading-snug mt-0.5">${escapeHTML(product.name)}</h4>
@@ -2859,11 +3217,31 @@
         }
       }
 
+      function populateSubcategorySelect(selectId, categoryName, selectedSub = '') {
+        const subSelect = document.getElementById(selectId);
+        if (!subSelect) return;
+        const subs = getSubcategoriesFor(categoryName);
+        subSelect.innerHTML = subs
+          .map((sub) => `<option value="${escapeHTML(sub)}">${escapeHTML(sub)}</option>`)
+          .join('');
+        if (selectedSub && subs.includes(selectedSub)) {
+          subSelect.value = selectedSub;
+        }
+      }
+
       function populateAdminCategorySelects() {
         const availableCats = CATEGORIES.filter((c) => c !== 'Todos');
         const optionsHTML = availableCats.map((cat) => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`).join('');
-        document.getElementById('admin-edit-category').innerHTML = optionsHTML;
-        document.getElementById('admin-new-category').innerHTML = optionsHTML;
+        const editCatEl = document.getElementById('admin-edit-category');
+        const newCatEl = document.getElementById('admin-new-category');
+        if (editCatEl) {
+          editCatEl.innerHTML = optionsHTML;
+          populateSubcategorySelect('admin-edit-subcategory', editCatEl.value);
+        }
+        if (newCatEl) {
+          newCatEl.innerHTML = optionsHTML;
+          populateSubcategorySelect('admin-new-subcategory', newCatEl.value);
+        }
       }
 
       function renderAdminTextsEditor() {
@@ -2967,9 +3345,11 @@
       function fillAdminEditForm(productId) {
         const product = state.products.find((p) => p.id === productId) || state.products[0];
         if (!product) return;
+        const normalizedCatPair = normalizeCategoryAndSubcategory(product.category, product.subcategory);
         document.getElementById('admin-edit-select').value = product.id;
         document.getElementById('admin-edit-name').value = product.name;
-        document.getElementById('admin-edit-category').value = product.category;
+        document.getElementById('admin-edit-category').value = normalizedCatPair.category;
+        populateSubcategorySelect('admin-edit-subcategory', normalizedCatPair.category, normalizedCatPair.subcategory);
         document.getElementById('admin-edit-price').value = product.price;
         document.getElementById('admin-edit-old-price').value = product.oldPrice || '';
         document.getElementById('admin-edit-product-origin').value = product.productOrigin || 'normal';
@@ -3002,7 +3382,7 @@
                 <img src="${escapeHTML(p.image)}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0 border border-gray-200" />
                 <div class="min-w-0">
                   <p class="font-bold text-ml-text truncate">${escapeHTML(p.name)}</p>
-                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)} • ${escapeHTML(normalizeQualityLabel(p.qualityLabel))} • ${escapeHTML(formatSoldWithK(normalizeSoldCount(p.sold, idx, String(p.id))))} • ${formatBRL(p.price)}</p>
+                  <p class="text-[10px] text-ml-muted">${escapeHTML(p.category)}${p.subcategory ? ` › ${escapeHTML(p.subcategory)}` : ''} • ${escapeHTML(normalizeQualityLabel(p.qualityLabel))} • ${escapeHTML(formatSoldWithK(normalizeSoldCount(p.sold, idx, String(p.id))))} • ${formatBRL(p.price)}</p>
                 </div>
               </div>
               <button type="button" data-admin-pick-id="${escapeHTML(p.id)}" class="admin-pick-product-btn px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-ml-blue font-bold text-[11px] cursor-pointer shrink-0">Editar</button>
@@ -3014,7 +3394,9 @@
         const selectEl = document.getElementById('admin-edit-select');
         if (selectEl) {
           const currentVal = selectEl.value;
-          selectEl.innerHTML = state.products.map((p) => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)} (${escapeHTML(p.category)})</option>`).join('');
+          selectEl.innerHTML = state.products
+            .map((p) => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)} (${escapeHTML(p.category)}${p.subcategory ? ` › ${escapeHTML(p.subcategory)}` : ''})</option>`)
+            .join('');
           const targetId = state.products.some((p) => p.id === currentVal) ? currentVal : state.products[0]?.id;
           if (targetId) fillAdminEditForm(targetId);
         }
@@ -3089,6 +3471,13 @@
         document.getElementById('ai-new-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('new'));
         document.getElementById('ai-edit-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('edit'));
 
+        document.getElementById('admin-new-category')?.addEventListener('change', (e) => {
+          populateSubcategorySelect('admin-new-subcategory', e.target.value);
+        });
+        document.getElementById('admin-edit-category')?.addEventListener('change', (e) => {
+          populateSubcategorySelect('admin-edit-subcategory', e.target.value);
+        });
+
         document.addEventListener('change', (e) => {
           const receiptInput = e.target.closest('.order-receipt-input');
           if (receiptInput) {
@@ -3123,6 +3512,7 @@
         });
         document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
           state.selectedCategory = 'Todos';
+          state.selectedSubcategory = 'Todas';
           state.searchQuery = '';
           state.currentPage = 1;
           if (searchInput) searchInput.value = '';
@@ -3171,6 +3561,16 @@
           const catBtn = e.target.closest('.category-pill-btn');
           if (catBtn) {
             state.selectedCategory = catBtn.getAttribute('data-category') || 'Todos';
+            state.selectedSubcategory = 'Todas';
+            state.currentPage = 1;
+            renderCategories();
+            renderProducts();
+            return;
+          }
+
+          const subCatBtn = e.target.closest('.subcategory-pill-btn');
+          if (subCatBtn) {
+            state.selectedSubcategory = subCatBtn.getAttribute('data-subcategory') || 'Todas';
             state.currentPage = 1;
             renderCategories();
             renderProducts();
@@ -3570,8 +3970,13 @@
           const product = state.products.find((p) => p.id === document.getElementById('admin-edit-select').value);
           if (!product) return;
           const finalImages = editDraftPhotos.length > 0 ? editDraftPhotos.slice(0, MAX_PHOTOS) : [product.image];
+          const selectedCat = document.getElementById('admin-edit-category').value;
+          const selectedSub = document.getElementById('admin-edit-subcategory').value;
+          const normalizedPair = normalizeCategoryAndSubcategory(selectedCat, selectedSub);
+
           product.name = document.getElementById('admin-edit-name').value.trim();
-          product.category = document.getElementById('admin-edit-category').value;
+          product.category = normalizedPair.category;
+          product.subcategory = normalizedPair.subcategory;
           product.price = parseFloat(document.getElementById('admin-edit-price').value) || 0;
           const oldVal = parseFloat(document.getElementById('admin-edit-old-price').value);
           product.oldPrice = !Number.isNaN(oldVal) && oldVal > 0 ? oldVal : null;
@@ -3615,10 +4020,15 @@
           const oldVal = parseFloat(document.getElementById('admin-new-old-price').value);
           const newId = `prod-${Date.now()}`;
           const newName = document.getElementById('admin-new-name').value.trim();
+          const selectedCat = document.getElementById('admin-new-category').value;
+          const selectedSub = document.getElementById('admin-new-subcategory').value;
+          const normalizedPair = normalizeCategoryAndSubcategory(selectedCat, selectedSub);
+
           const newProduct = {
             id: newId,
             name: newName,
-            category: document.getElementById('admin-new-category').value,
+            category: normalizedPair.category,
+            subcategory: normalizedPair.subcategory,
             price: parseFloat(document.getElementById('admin-new-price').value) || 0,
             oldPrice: !Number.isNaN(oldVal) && oldVal > 0 ? oldVal : null,
             rating: 5.0,
@@ -3645,6 +4055,7 @@
           renderProducts();
           populateAdminPanel();
           e.target.reset();
+          populateSubcategorySelect('admin-new-subcategory', document.getElementById('admin-new-category').value);
           newDraftPhotos = [];
           newDraftVideos = [];
           aiNewCandidates = [];
@@ -3674,29 +4085,32 @@
           const { data: rows } = await client.from(SUPABASE_PRODUCTS_TABLE).select('*').limit(2000);
           if (Array.isArray(rows) && rows.length > 0) {
             const remoteProducts = normalizeProducts(
-              rows.map((r, idx) => ({
-                id: String(r.id || `prod-sb-${idx + 1}`),
-                name: r.name || 'Produto',
-                category: r.category || 'Produtos Diversos',
-                price: Number(r.price || 0),
-                oldPrice: r.old_price != null ? Number(r.old_price) : null,
-                rating: r.rating != null ? Number(r.rating) : 5.0,
-                sold: normalizeSoldCount(r.sold, idx, String(r.id || r.name || idx)),
-                freeShipping: Boolean(r.free_shipping ?? true),
-                qualityLabel: normalizeQualityLabel(r.quality_label || r.qualityLabel),
-                productOrigin: r.product_origin === 'afiliado' ? 'afiliado' : 'normal',
-                paymentType: r.payment_type || 'Mercado Pago',
-                linkMode: r.link_mode === 'externo' ? 'externo' : 'normal',
-                paymentLink: r.payment_link || '',
-                description: r.description || '',
-                image: r.image || '',
-                images: Array.isArray(r.images) ? r.images : r.image ? [r.image] : [],
-                videos: Array.isArray(r.videos) ? r.videos : [],
-                comments: Array.isArray(r.comments) ? r.comments : [],
-              }))
+              rows.map((r, idx) => {
+                const pair = normalizeCategoryAndSubcategory(r.category, r.subcategory);
+                return {
+                  id: String(r.id || `prod-sb-${idx + 1}`),
+                  name: r.name || 'Produto',
+                  category: pair.category,
+                  subcategory: pair.subcategory,
+                  price: Number(r.price || 0),
+                  oldPrice: r.old_price != null ? Number(r.old_price) : null,
+                  rating: r.rating != null ? Number(r.rating) : 5.0,
+                  sold: normalizeSoldCount(r.sold, idx, String(r.id || r.name || idx)),
+                  freeShipping: Boolean(r.free_shipping ?? true),
+                  qualityLabel: normalizeQualityLabel(r.quality_label || r.qualityLabel),
+                  productOrigin: r.product_origin === 'afiliado' ? 'afiliado' : 'normal',
+                  paymentType: r.payment_type || 'Mercado Pago',
+                  linkMode: r.link_mode === 'externo' ? 'externo' : 'normal',
+                  paymentLink: r.payment_link || '',
+                  description: r.description || '',
+                  image: r.image || '',
+                  images: Array.isArray(r.images) ? r.images : r.image ? [r.image] : [],
+                  videos: Array.isArray(r.videos) ? r.videos : [],
+                  comments: Array.isArray(r.comments) ? r.comments : [],
+                };
+              })
             );
 
-            // Evita substituir uma lista local maior por um retorno parcial pequeno
             if (remoteProducts.length >= state.products.length || state.products.length <= 2) {
               state.products = remoteProducts;
               state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
@@ -3728,6 +4142,7 @@
             id: product.id,
             name: product.name,
             category: product.category,
+            subcategory: product.subcategory,
             price: product.price,
             old_price: product.oldPrice,
             rating: product.rating,
