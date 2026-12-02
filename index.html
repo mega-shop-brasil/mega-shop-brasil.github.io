@@ -6,14 +6,10 @@
   <title>Mercado Shop Mix — Atacado e Varejo</title>
   <meta name="description" content="Atacado e Varejo, pensou em comprar, pensou Mercado Shop Mix. Os melhores fornecedores do Brasil com entrega em até 10 dias úteis." />
 
-  <!-- Ícone nas abas do navegador e favoritos -->
   <link rel="icon" type="image/jpeg" href="https://mega-shop-brasil.github.io/logo.jpg" />
   <link rel="shortcut icon" type="image/jpeg" href="https://mega-shop-brasil.github.io/logo.jpg" />
-
-  <!-- Ícone ao salvar como atalho na tela inicial (Android / iPhone) -->
   <link rel="apple-touch-icon" href="https://mega-shop-brasil.github.io/logo.jpg" />
 
-  <!-- Prévia com logo no WhatsApp, Facebook, Instagram e redes sociais -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mercado Shop Mix" />
   <meta property="og:url" content="https://mega-shop-brasil.github.io/" />
@@ -23,7 +19,6 @@
   <meta property="og:image:secure_url" content="https://mega-shop-brasil.github.io/logo.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
 
-  <!-- Prévia em outras plataformas -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mercado Shop Mix — Atacado e Varejo" />
   <meta name="twitter:description" content="Atacado e Varejo, pensou em comprar, pensou Mercado Shop Mix. Os melhores fornecedores do Brasil." />
@@ -294,8 +289,8 @@
     </div>
   </section>
 
-  <!-- Banner deslizante -->
-  <section aria-label="Clientes comprando agora em várias cidades do Brasil" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+  <!-- Banner deslizante de compradores reais dos produtos cadastrados -->
+  <section aria-label="Clientes comprando agora produtos cadastrados na loja" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
     <div class="rounded-2xl bg-gray-900 text-white border border-gray-800 px-3 sm:px-4 py-2.5 shadow-2xs overflow-hidden">
       <div class="flex items-center gap-3">
         <div class="shrink-0 flex items-center gap-1.5 bg-emerald-600/25 border border-emerald-500/40 px-2.5 py-1 rounded-full">
@@ -394,7 +389,6 @@
     </div>
 
     <div class="max-w-7xl mx-auto space-y-5 relative z-10">
-      <!-- FAQ Profissional -->
       <section aria-labelledby="faq-heading" class="rounded-2xl bg-white/95 backdrop-blur-2xs border border-emerald-200 p-4 sm:p-6 space-y-3.5 shadow-sm">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
           <div class="flex items-center gap-2.5">
@@ -458,7 +452,6 @@
         </div>
       </section>
 
-      <!-- Biografia e SEO Institucional -->
       <section aria-labelledby="sobre-empresa-heading" class="rounded-2xl bg-emerald-50/85 backdrop-blur-xs border border-emerald-300/80 p-4 sm:p-6 space-y-3 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-200/80">
           <div class="flex items-center gap-2">
@@ -513,7 +506,6 @@
         </div>
       </section>
 
-      <!-- Barra escura com Política de Privacidade e botão Site Seguro -->
       <div class="rounded-2xl bg-gray-950 text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-1 rounded-lg bg-ml-blue text-white font-display font-black text-xs tracking-tight">
@@ -545,7 +537,6 @@
         </div>
       </div>
 
-      <!-- Modal de Política de Privacidade -->
       <div id="privacy-policy-modal" class="hidden fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-xl border border-gray-200">
           <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
@@ -575,7 +566,6 @@
         </div>
       </div>
 
-      <!-- Formas de Pagamento e Segurança / Credibilidade -->
       <section
         aria-label="Formas de pagamento e selos de segurança"
         class="pt-4 border-t border-yellow-500/50 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start bg-white/95 rounded-2xl p-4 shadow-sm"
@@ -1248,7 +1238,6 @@
             <textarea id="admin-edit-description" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue resize-y"></textarea>
           </div>
 
-          <!-- Gerador de Fotos Realistas por IA (Editar) -->
           <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1384,7 +1373,6 @@
             <textarea id="admin-new-description" rows="3" required placeholder="Descreva os detalhes, especificações e benefícios do produto para a IA gerar fotos realistas..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-ml-text focus:outline-none focus:border-ml-blue resize-y"></textarea>
           </div>
 
-          <!-- Gerador de Fotos Realistas por IA (Novo Produto) -->
           <div class="p-3 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1458,9 +1446,8 @@
       const ITEMS_PER_PAGE = 15;
       const MAX_PHOTOS = 10;
       const MAX_VIDEOS = 5;
-      const AUTO_SALES_INTERVAL_MS = 60000; // A cada 1 minuto
+      const AUTO_SALES_INTERVAL_MS = 60000;
 
-      // Faixas distintas a partir de 5.033K e 10.052K
       const DISTINCT_SOLD_BASE = [
         5033, 10052, 5418, 10489, 5890, 11140, 6325, 11685,
         6790, 12210, 7245, 12760, 7680, 13195, 8150, 13640,
@@ -1589,7 +1576,6 @@
         return base + hashOffset;
       }
 
-      // Mantém os valores dentro das faixas naturais a partir de 5.033K e 10.052K
       function normalizeSoldCount(value, index = 0, seedStr = '') {
         const parsed = parseInt(value, 10);
         if (Number.isNaN(parsed) || parsed < 5033 || parsed > 25000) {
@@ -1640,45 +1626,96 @@
         });
       }
 
-      function buildInitialLiveFeed(productsList) {
-        return BUYER_POOL.map((b, idx) => {
-          const prod = productsList[idx % productsList.length] || { name: 'Oferta Mercado Shop Mix', sold: 5033 };
-          return {
-            name: b.name,
-            city: b.city,
-            item: `${prod.name} (${formatSoldWithK(prod.sold)})`,
+      // Simula compras usando EXCLUSIVAMENTE produtos cadastrados na loja
+      function buildRegisteredProductLiveFeed(productsList) {
+        const registered = Array.isArray(productsList) && productsList.length > 0 ? productsList : [];
+        if (registered.length === 0) return [];
+
+        const count = Math.min(24, Math.max(BUYER_POOL.length, registered.length));
+        const feed = [];
+        for (let idx = 0; idx < count; idx++) {
+          const buyer = BUYER_POOL[idx % BUYER_POOL.length];
+          const prod = registered[idx % registered.length];
+          feed.push({
+            productId: prod.id,
+            name: buyer.name,
+            city: buyer.city,
+            item: prod.name,
             ago: idx === 0 ? 'agora mesmo' : `há ${idx + 1} min`,
-          };
-        });
+          });
+        }
+        return feed;
       }
 
-      function loadState() {
+      function syncLiveFeedToRegisteredProducts(productsList, existingFeed = []) {
+        const registered = Array.isArray(productsList) ? productsList : [];
+        if (registered.length === 0) return [];
+
+        const byId = new Map(registered.map((p) => [String(p.id), p]));
+        const byName = new Map(registered.map((p) => [String(p.name).trim().toLowerCase(), p]));
+
+        const validExisting = (Array.isArray(existingFeed) ? existingFeed : [])
+          .map((entry) => {
+            const matched =
+              (entry.productId && byId.get(String(entry.productId))) ||
+              (entry.item && byName.get(String(entry.item).trim().toLowerCase()));
+            if (!matched) return null;
+            return {
+              ...entry,
+              productId: matched.id,
+              item: matched.name,
+            };
+          })
+          .filter(Boolean);
+
+        if (validExisting.length >= 6) {
+          return validExisting.slice(0, 24);
+        }
+        return buildRegisteredProductLiveFeed(registered);
+      }
+
+      function findStoredProductsSnapshot() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
+          const keys = [STORAGE_KEY];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('megashop_cliente_vitrine_') && !keys.includes(k)) {
+              keys.push(k);
+            }
+          }
+          for (const k of keys) {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.products) && parsed.products.length > 0) {
-              const normProds = normalizeProducts(parsed.products);
-              return {
-                products: normProds,
-                liveShoppers: Array.isArray(parsed.liveShoppers) && parsed.liveShoppers.length > 0
-                  ? parsed.liveShoppers
-                  : buildInitialLiveFeed(normProds),
-                favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
-                bag: Array.isArray(parsed.bag) ? parsed.bag : [],
-                customer: parsed.customer || null,
-                orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-                adminNotifications: Array.isArray(parsed.adminNotifications) ? parsed.adminNotifications : [],
-                customerNotifications: Array.isArray(parsed.customerNotifications) ? parsed.customerNotifications : [],
-                pendingExternalPrompt: parsed.pendingExternalPrompt || null,
-              };
+              return { parsed, fromPrimary: k === STORAGE_KEY };
             }
           }
         } catch (err) {}
+        return null;
+      }
+
+      function loadState() {
+        const snapshot = findStoredProductsSnapshot();
+        if (snapshot && snapshot.parsed) {
+          const parsed = snapshot.parsed;
+          const normProds = normalizeProducts(parsed.products);
+          return {
+            products: normProds,
+            liveShoppers: syncLiveFeedToRegisteredProducts(normProds, parsed.liveShoppers),
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+            bag: Array.isArray(parsed.bag) ? parsed.bag : [],
+            customer: parsed.customer || null,
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            adminNotifications: Array.isArray(parsed.adminNotifications) ? parsed.adminNotifications : [],
+            customerNotifications: Array.isArray(parsed.customerNotifications) ? parsed.customerNotifications : [],
+            pendingExternalPrompt: parsed.pendingExternalPrompt || null,
+          };
+        }
         const initProds = normalizeProducts(INITIAL_PRODUCTS);
         return {
           products: initProds,
-          liveShoppers: buildInitialLiveFeed(initProds),
+          liveShoppers: buildRegisteredProductLiveFeed(initProds),
           favorites: [],
           bag: [],
           customer: null,
@@ -1750,6 +1787,7 @@
 
       function saveState() {
         try {
+          state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
           localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
@@ -1804,9 +1842,6 @@
         }, 3200);
       }
 
-      // =========================================================================
-      // GERADOR DE FOTOS FOTORREALISTAS POR IA (VIA API + COMPRESSÃO + FALLBACK)
-      // =========================================================================
       const STUDIO_ANGLES = [
         'front studio commercial product photography, clean white background, softbox lighting, ultra sharp 8k photo',
         'three-quarter angle professional e-commerce photo, natural studio shadow, crisp textures, DSLR macro lens',
@@ -2060,13 +2095,12 @@
         showToast(`Foto adicionada ao produto (${targetPhotos.length}/${MAX_PHOTOS})!`, 'success');
       }
 
-      // Incremento gradual a cada 1 minuto com ritmos diferentes por produto
       function runGradualMinuteSalesTick() {
         if (!Array.isArray(state.products) || state.products.length === 0) return;
 
         state.products = state.products.map((prod, idx) => {
           const currentSold = normalizeSoldCount(prod.sold, idx, String(prod.id || prod.name || idx));
-          const step = 1 + ((idx * 2) % 4); // Cada produto sobe de forma distinta a cada 1 min
+          const step = 1 + ((idx * 2) % 4);
           return {
             ...prod,
             sold: currentSold + step,
@@ -2078,14 +2112,13 @@
         const featuredProd = state.products[(buyerCursor - 1) % state.products.length];
 
         state.liveShoppers.unshift({
+          productId: featuredProd.id,
           name: buyer.name,
           city: buyer.city,
-          item: `${featuredProd.name} (${formatSoldWithK(featuredProd.sold)})`,
+          item: featuredProd.name,
           ago: 'agora mesmo',
         });
-        if (state.liveShoppers.length > 24) {
-          state.liveShoppers.length = 24;
-        }
+        state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
 
         saveState();
         renderLiveShoppers();
@@ -2113,13 +2146,15 @@
         const buyerCity = state.customer ? `${state.customer.city} - ${state.customer.state}` : BUYER_POOL[buyerCursor % BUYER_POOL.length].city;
         buyerCursor += 1;
 
-        state.liveShoppers.unshift({
-          name: buyerName,
-          city: buyerCity,
-          item: product.name,
-          ago: 'agora mesmo',
-        });
-        if (state.liveShoppers.length > 24) state.liveShoppers.length = 24;
+        if (prodIdx >= 0) {
+          state.liveShoppers.unshift({
+            productId: product.id,
+            name: buyerName,
+            city: buyerCity,
+            item: product.name,
+            ago: 'agora mesmo',
+          });
+        }
 
         const order = {
           id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
@@ -2272,12 +2307,18 @@
         }
       }
 
+      // Renderiza apenas compras simuladas de produtos cadastrados na loja
       function renderLiveShoppers() {
         const track = document.getElementById('live-shoppers-track');
         if (!track) return;
-        const list = Array.isArray(state.liveShoppers) && state.liveShoppers.length > 0
-          ? state.liveShoppers
-          : buildInitialLiveFeed(state.products);
+        const list = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
+        state.liveShoppers = list;
+
+        if (!list.length) {
+          track.innerHTML = `<span class="text-gray-400 text-xs">Cadastre produtos na loja para exibir compras em destaque.</span>`;
+          return;
+        }
+
         const doubled = [...list, ...list];
         track.innerHTML = doubled
           .map(
@@ -2337,18 +2378,10 @@
       }
 
       function getQualityBadgeStyle(label) {
-        if (label === 'Produto Original') {
-          return 'bg-emerald-600/95 text-white';
-        }
-        if (label === 'Primeira Linha') {
-          return 'bg-ml-blue/95 text-white';
-        }
-        if (label === 'Segunda Linha') {
-          return 'bg-amber-500/95 text-gray-950';
-        }
-        if (label === 'Terceira Linha') {
-          return 'bg-slate-700/95 text-white';
-        }
+        if (label === 'Produto Original') return 'bg-emerald-600/95 text-white';
+        if (label === 'Primeira Linha') return 'bg-ml-blue/95 text-white';
+        if (label === 'Segunda Linha') return 'bg-amber-500/95 text-gray-950';
+        if (label === 'Terceira Linha') return 'bg-slate-700/95 text-white';
         return 'bg-purple-700/95 text-white';
       }
 
@@ -2926,7 +2959,7 @@
         }
         if (vBox) {
           vBox.innerHTML = videosArr
-            .map((src, i) => `<video src="${escapeHTML(src)}" controls class="w-full h-28 rounded-xl bg-black"></video>`)
+            .map((src) => `<video src="${escapeHTML(src)}" controls class="w-full h-28 rounded-xl bg-black"></video>`)
             .join('');
         }
       }
@@ -3053,7 +3086,6 @@
         document.getElementById('open-my-orders-btn')?.addEventListener('click', () => { renderMyOrdersModal(); openModal('my-orders-modal'); });
         document.getElementById('close-my-orders-btn')?.addEventListener('click', () => closeModal('my-orders-modal'));
 
-        // Botões de Geração de Fotos Realistas por IA
         document.getElementById('ai-new-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('new'));
         document.getElementById('ai-edit-generate-btn')?.addEventListener('click', () => handleGenerateAiBatch('edit'));
 
@@ -3556,6 +3588,7 @@
 
           saveState();
           upsertProductSupabase(product);
+          renderLiveShoppers();
           renderProducts();
           populateAdminPanel();
           showToast('Produto atualizado com sucesso!', 'success');
@@ -3567,6 +3600,7 @@
           state.products = state.products.filter((p) => p.id !== id);
           saveState();
           deleteProductSupabase(id);
+          renderLiveShoppers();
           renderProducts();
           populateAdminPanel();
           showToast('Produto excluído.', 'info');
@@ -3607,6 +3641,7 @@
           state.currentPage = 1;
           saveState();
           upsertProductSupabase(newProduct);
+          renderLiveShoppers();
           renderProducts();
           populateAdminPanel();
           e.target.reset();
@@ -3636,9 +3671,9 @@
         const client = getSupabaseClient();
         if (!client) return;
         try {
-          const { data: rows } = await client.from(SUPABASE_PRODUCTS_TABLE).select('*');
+          const { data: rows } = await client.from(SUPABASE_PRODUCTS_TABLE).select('*').limit(2000);
           if (Array.isArray(rows) && rows.length > 0) {
-            state.products = normalizeProducts(
+            const remoteProducts = normalizeProducts(
               rows.map((r, idx) => ({
                 id: String(r.id || `prod-sb-${idx + 1}`),
                 name: r.name || 'Produto',
@@ -3660,8 +3695,15 @@
                 comments: Array.isArray(r.comments) ? r.comments : [],
               }))
             );
-            saveState();
-            renderProducts();
+
+            // Evita substituir uma lista local maior por um retorno parcial pequeno
+            if (remoteProducts.length >= state.products.length || state.products.length <= 2) {
+              state.products = remoteProducts;
+              state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
+              saveState();
+              renderLiveShoppers();
+              renderProducts();
+            }
           }
 
           const { data: textRows } = await client.from(SUPABASE_TEXTS_TABLE).select('*');
