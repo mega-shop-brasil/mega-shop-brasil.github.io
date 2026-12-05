@@ -3901,20 +3901,21 @@
 
         document.getElementById('admin-edit-select')?.addEventListener('change', (e) => fillAdminEditForm(e.target.value));
 
-        document.getElementById('admin-edit-files')?.addEventListener('change', (e) => {
+        document.getElementById('admin-edit-files')?.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - editDraftPhotos.length);
           if (!files.length) return;
-          let done = 0;
-          files.forEach((f) => {
-            readFileAsDataURL(f, (url) => {
-              if (editDraftPhotos.length < MAX_PHOTOS) editDraftPhotos.push(url);
-              done++;
-              if (done === files.length) {
-                document.getElementById('admin-edit-image').value = editDraftPhotos[0] || '';
-                renderMediaPreviews(editDraftPhotos, editDraftVideos, 'admin-edit-gallery-preview', 'admin-edit-videos-preview', 'admin-edit-file-status', 'admin-edit-video-status');
-              }
-            });
-          });
+          for (const f of files) {
+            if (editDraftPhotos.length >= MAX_PHOTOS) break;
+            try {
+              const compressed = await compressImageBlobToJpeg(f, 800, 0.8);
+              editDraftPhotos.push(compressed);
+            } catch (err) {
+              await new Promise((res) => readFileAsDataURL(f, (u) => { editDraftPhotos.push(u); res(); }));
+            }
+          }
+          document.getElementById('admin-edit-image').value = editDraftPhotos[0] || '';
+          renderMediaPreviews(editDraftPhotos, editDraftVideos, 'admin-edit-gallery-preview', 'admin-edit-videos-preview', 'admin-edit-file-status', 'admin-edit-video-status');
+          e.target.value = '';
         });
 
         document.getElementById('admin-edit-videos')?.addEventListener('change', (e) => {
@@ -3933,20 +3934,21 @@
           });
         });
 
-        document.getElementById('admin-new-files')?.addEventListener('change', (e) => {
+        document.getElementById('admin-new-files')?.addEventListener('change', async (e) => {
           const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - newDraftPhotos.length);
           if (!files.length) return;
-          let done = 0;
-          files.forEach((f) => {
-            readFileAsDataURL(f, (url) => {
-              if (newDraftPhotos.length < MAX_PHOTOS) newDraftPhotos.push(url);
-              done++;
-              if (done === files.length) {
-                document.getElementById('admin-new-image').value = newDraftPhotos[0] || '';
-                renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
-              }
-            });
-          });
+          for (const f of files) {
+            if (newDraftPhotos.length >= MAX_PHOTOS) break;
+            try {
+              const compressed = await compressImageBlobToJpeg(f, 800, 0.8);
+              newDraftPhotos.push(compressed);
+            } catch (err) {
+              await new Promise((res) => readFileAsDataURL(f, (u) => { newDraftPhotos.push(u); res(); }));
+            }
+          }
+          document.getElementById('admin-new-image').value = newDraftPhotos[0] || '';
+          renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
+          e.target.value = '';
         });
 
         document.getElementById('admin-new-videos')?.addEventListener('change', (e) => {
@@ -3965,11 +3967,12 @@
           });
         });
 
-        document.getElementById('admin-edit-product-form')?.addEventListener('submit', (e) => {
+        document.getElementById('admin-edit-product-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const product = state.products.find((p) => p.id === document.getElementById('admin-edit-select').value);
           if (!product) return;
-          const finalImages = editDraftPhotos.length > 0 ? editDraftPhotos.slice(0, MAX_PHOTOS) : [product.image];
+          const rawImages = editDraftPhotos.length > 0 ? editDraftPhotos.slice(0, MAX_PHOTOS) : [product.image];
+          const finalImages = await resolveProductImagesForStorage(rawImages, `edit-${product.id}`);
           const selectedCat = document.getElementById('admin-edit-category').value;
           const selectedSub = document.getElementById('admin-edit-subcategory').value;
           const normalizedPair = normalizeCategoryAndSubcategory(selectedCat, selectedSub);
@@ -3987,16 +3990,16 @@
           product.paymentLink = document.getElementById('admin-edit-payment-link').value.trim();
           product.description = document.getElementById('admin-edit-description').value.trim();
           product.images = finalImages;
-          product.image = finalImages[0];
+          product.image = finalImages[0] || '';
           product.videos = editDraftVideos.slice(0, MAX_VIDEOS);
           product.freeShipping = document.getElementById('admin-edit-free-shipping').checked;
 
           saveState();
-          upsertProductSupabase(product);
+          await upsertProductSupabase(product);
           renderLiveShoppers();
           renderProducts();
           populateAdminPanel();
-          showToast('Produto atualizado com sucesso!', 'success');
+          showToast('Produto atualizado e imagens enviadas para o Storage!', 'success');
         });
 
         document.getElementById('admin-delete-product-btn')?.addEventListener('click', () => {
@@ -4011,7 +4014,7 @@
           showToast('Produto excluído.', 'info');
         });
 
-        document.getElementById('admin-create-product-form')?.addEventListener('submit', (e) => {
+        document.getElementById('admin-create-product-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           if (newDraftPhotos.length === 0) {
             showToast('Selecione ou gere ao menos 1 foto (até 10 fotos).', 'warning');
@@ -4023,6 +4026,9 @@
           const selectedCat = document.getElementById('admin-new-category').value;
           const selectedSub = document.getElementById('admin-new-subcategory').value;
           const normalizedPair = normalizeCategoryAndSubcategory(selectedCat, selectedSub);
+
+          showToast('Enviando fotos para o Supabase Storage...', 'info');
+          const uploadedImages = await resolveProductImagesForStorage(newDraftPhotos.slice(0, MAX_PHOTOS), newId);
 
           const newProduct = {
             id: newId,
@@ -4040,8 +4046,8 @@
             linkMode: document.getElementById('admin-new-link-mode').value,
             paymentLink: document.getElementById('admin-new-payment-link').value.trim(),
             description: document.getElementById('admin-new-description').value.trim(),
-            image: newDraftPhotos[0],
-            images: newDraftPhotos.slice(0, MAX_PHOTOS),
+            image: uploadedImages[0] || newDraftPhotos[0],
+            images: uploadedImages.length > 0 ? uploadedImages : newDraftPhotos.slice(0, MAX_PHOTOS),
             videos: newDraftVideos.slice(0, MAX_VIDEOS),
             comments: [],
           };
@@ -4050,7 +4056,7 @@
           state.products = normalizeProducts(state.products);
           state.currentPage = 1;
           saveState();
-          upsertProductSupabase(newProduct);
+          await upsertProductSupabase(newProduct);
           renderLiveShoppers();
           renderProducts();
           populateAdminPanel();
@@ -4061,7 +4067,7 @@
           aiNewCandidates = [];
           renderAiCandidateTray('new');
           renderMediaPreviews(newDraftPhotos, newDraftVideos, 'admin-new-gallery-preview', 'admin-new-videos-preview', 'admin-new-file-status', 'admin-new-video-status');
-          showToast('Novo produto cadastrado na vitrine!', 'success');
+          showToast('Novo produto cadastrado com fotos na nuvem!', 'success');
         });
       }
 
@@ -4069,6 +4075,64 @@
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ZDNb3lbleljDjdLhFMTwTQ_8nZxwDKZ';
       const SUPABASE_PRODUCTS_TABLE = 'produtos_loja';
       const SUPABASE_TEXTS_TABLE = 'textos_site';
+      const SUPABASE_STORAGE_BUCKET = 'imagens-produtos';
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length < 2) return null;
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const byteString = atob(parts[1]);
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        return new Blob([ab], { type: mime });
+      }
+
+      async function uploadImageSourceToSupabase(sourceStr, folder = 'produtos', index = 0) {
+        if (!sourceStr || typeof sourceStr !== 'string') return '';
+        if (sourceStr.startsWith('http://') || sourceStr.startsWith('https://')) {
+          return sourceStr;
+        }
+        if (!sourceStr.startsWith('data:image/')) {
+          return sourceStr;
+        }
+        const client = getSupabaseClient();
+        if (!client?.storage) return sourceStr;
+
+        try {
+          const blob = dataUrlToBlob(sourceStr);
+          if (!blob || blob.size === 0) return sourceStr;
+          const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+          const fileName = `${folder}/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error } = await client.storage
+            .from(SUPABASE_STORAGE_BUCKET)
+            .upload(fileName, blob, {
+              contentType: blob.type || 'image/jpeg',
+              cacheControl: '31536000',
+              upsert: false,
+            });
+          if (error) return sourceStr;
+          const { data: pubData } = client.storage
+            .from(SUPABASE_STORAGE_BUCKET)
+            .getPublicUrl(fileName);
+          return pubData?.publicUrl || sourceStr;
+        } catch (err) {
+          return sourceStr;
+        }
+      }
+
+      async function resolveProductImagesForStorage(photoList, folder = 'produtos') {
+        const list = Array.isArray(photoList) ? photoList.slice(0, MAX_PHOTOS) : [];
+        const uploaded = [];
+        for (let i = 0; i < list.length; i++) {
+          const urlOrData = await uploadImageSourceToSupabase(list[i], folder, i);
+          if (urlOrData) uploaded.push(urlOrData);
+        }
+        return uploaded;
+      }
       let _supabaseClientInstance = null;
 
       function getSupabaseClient() {
