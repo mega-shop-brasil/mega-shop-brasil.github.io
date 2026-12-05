@@ -2099,23 +2099,38 @@
       }
 
       function saveState() {
+        state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
+        const fullPayload = {
+          products: state.products,
+          liveShoppers: state.liveShoppers,
+          favorites: state.favorites,
+          bag: state.bag,
+          customer: state.customer,
+          orders: state.orders,
+          adminNotifications: state.adminNotifications,
+          customerNotifications: state.customerNotifications,
+          pendingExternalPrompt: state.pendingExternalPrompt,
+        };
         try {
-          state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              products: state.products,
-              liveShoppers: state.liveShoppers,
-              favorites: state.favorites,
-              bag: state.bag,
-              customer: state.customer,
-              orders: state.orders,
-              adminNotifications: state.adminNotifications,
-              customerNotifications: state.customerNotifications,
-              pendingExternalPrompt: state.pendingExternalPrompt,
-            })
-          );
-        } catch (err) {}
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fullPayload));
+        } catch (err) {
+          try {
+            const lightweightProducts = (state.products || []).map((p) => ({
+              ...p,
+              image: typeof p.image === 'string' && p.image.startsWith('data:image/') ? '' : p.image,
+              images: Array.isArray(p.images)
+                ? p.images.filter((img) => typeof img === 'string' && !img.startsWith('data:image/'))
+                : [],
+            }));
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                ...fullPayload,
+                products: lightweightProducts,
+              })
+            );
+          } catch (e2) {}
+        }
       }
 
       function formatBRL(value) {
@@ -4146,11 +4161,16 @@
         const client = getSupabaseClient();
         if (!client) return;
         try {
-          const { data: rows } = await client.from(SUPABASE_PRODUCTS_TABLE).select('*').limit(2000);
-          if (Array.isArray(rows) && rows.length > 0) {
+          const { data: rows, error } = await client.from(SUPABASE_PRODUCTS_TABLE).select('*').limit(2000);
+          if (!error && Array.isArray(rows) && rows.length > 0) {
             const remoteProducts = normalizeProducts(
               rows.map((r, idx) => {
                 const pair = normalizeCategoryAndSubcategory(r.category, r.subcategory);
+                const rawImages = Array.isArray(r.images) && r.images.length > 0
+                  ? r.images
+                  : r.image
+                    ? [r.image]
+                    : [];
                 return {
                   id: String(r.id || `prod-sb-${idx + 1}`),
                   name: r.name || 'Produto',
@@ -4167,19 +4187,20 @@
                   linkMode: r.link_mode === 'externo' ? 'externo' : 'normal',
                   paymentLink: r.payment_link || '',
                   description: r.description || '',
-                  image: r.image || '',
-                  images: Array.isArray(r.images) ? r.images : r.image ? [r.image] : [],
+                  image: r.image || rawImages[0] || '',
+                  images: rawImages,
                   videos: Array.isArray(r.videos) ? r.videos : [],
                   comments: Array.isArray(r.comments) ? r.comments : [],
                 };
               })
             );
 
-            if (remoteProducts.length >= state.products.length || state.products.length <= 2) {
+            if (remoteProducts.length > 0) {
               state.products = remoteProducts;
               state.liveShoppers = syncLiveFeedToRegisteredProducts(state.products, state.liveShoppers);
               saveState();
               renderLiveShoppers();
+              renderCategories();
               renderProducts();
             }
           }
